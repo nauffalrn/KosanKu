@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Date picker bawaan browser mengikuti bahasa browser (bisa mm/dd/yyyy).
         // Picker Filament menampilkan format yang sama untuk semua admin.
+        // Konfigurasi induk (DateTimePicker) dijalankan dulu, lalu DatePicker menimpanya.
+        DateTimePicker::configureUsing(fn (DateTimePicker $picker) => $picker
+            ->native(false)
+            ->displayFormat(self::DATE_TIME_FORMAT));
+
         DatePicker::configureUsing(fn (DatePicker $picker) => $picker
             ->native(false)
             ->displayFormat(self::DATE_FORMAT));

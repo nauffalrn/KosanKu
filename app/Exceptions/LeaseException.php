@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use App\Models\Room;
+use App\Support\Money;
 use DomainException;
 
 /**
@@ -22,7 +23,7 @@ class LeaseException extends DomainException
 
     public static function refundExceedsDeposit(int $deposit): self
     {
-        return new self('Deposit yang dikembalikan tidak boleh melebihi deposit awal (Rp '.number_format($deposit, 0, ',', '.').').');
+        return new self('Deposit yang dikembalikan tidak boleh melebihi deposit awal ('.Money::rupiah($deposit).').');
     }
 
     public static function hasInvoices(): self

@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Actions\Invoices;
+
+use App\Enums\InvoiceItemKind;
+use App\Enums\InvoiceStatus;
+use App\Exceptions\InvoiceException;
+use App\Models\Invoice;
+use App\Models\Lease;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Membuat tagihan untuk periode berikutnya dari sebuah kontrak.
+ * Isinya sewa, ditambah deposit pada tagihan pertama.
+ * Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
+ */
+class GenerateNextInvoice
+{
+    /**
+     * @throws InvoiceException
+     */
+    public function handle(Lease $lease): Invoice
+    {
+        return DB::transaction(function () use ($lease): Invoice {
+            // Kunci kontrak supaya dua proses (misalnya scheduler dan admin) tidak
+            // menghitung periode yang sama secara bersamaan.
+            $lease = Lease::query()->lockForUpdate()->findOrFail($lease->getKey());
+
+            if (! $lease->isActive()) {
+                throw InvoiceException::leaseNotActive();
+            }
+
+            $period = $lease->nextBillingPeriod() ?? throw InvoiceException::leaseEndReached();
+            $isFirstInvoice = ! $lease->invoices()->exists();
+
+            $invoice = $lease->invoices()->create([
+                'period_start' => $period->start,
+                'period_end' => $period->end,
+                // Sewa kos dibayar di muka, jadi jatuh tempo = awal periode.
+                'due_date' => $period->start,
+                'status' => InvoiceStatus::Unpaid,
+            ]);
+
+            $invoice->items()->create([
+                'kind' => InvoiceItemKind::Rent,
+                'description' => "Sewa kamar {$lease->room->number}, {$period->label()}",
+                'amount' => $lease->price_per_period,
+            ]);
+
+            if ($isFirstInvoice && $lease->deposit_amount > 0) {
+                $invoice->items()->create([
+                    'kind' => InvoiceItemKind::Deposit,
+                    'description' => 'Deposit',
+                    'amount' => $lease->deposit_amount,
+                ]);
+            }
+
+            return $invoice;
+        });
+    }
+}

@@ -6,6 +6,7 @@ use App\Filament\Resources\Leases\Pages\CreateLease;
 use App\Filament\Resources\Leases\Pages\EditLease;
 use App\Filament\Resources\Leases\Pages\ListLeases;
 use App\Filament\Resources\Leases\Pages\ViewLease;
+use App\Filament\Resources\Leases\RelationManagers\InvoicesRelationManager;
 use App\Filament\Resources\Leases\Schemas\LeaseForm;
 use App\Filament\Resources\Leases\Schemas\LeaseInfolist;
 use App\Filament\Resources\Leases\Tables\LeasesTable;
@@ -66,6 +67,13 @@ class LeaseResource extends Resource
     public static function table(Table $table): Table
     {
         return LeasesTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            InvoicesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

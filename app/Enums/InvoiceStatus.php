@@ -31,4 +31,14 @@ enum InvoiceStatus: string implements HasColor, HasLabel
             self::Void => 'gray',
         };
     }
+
+    /**
+     * Status tagihan yang masih harus ditagih.
+     *
+     * @return list<self>
+     */
+    public static function outstanding(): array
+    {
+        return [self::Unpaid, self::PartiallyPaid];
+    }
 }

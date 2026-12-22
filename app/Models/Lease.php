@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BillingUnit;
 use App\Enums\LeaseStatus;
+use App\ValueObjects\BillingPeriod;
 use Database\Factories\LeaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -75,5 +76,28 @@ class Lease extends Model
     public function isActive(): bool
     {
         return $this->status === LeaseStatus::Active;
+    }
+
+    /**
+     * Periode tagihan berikutnya yang belum dibuat, atau null jika kontrak
+     * sudah melewati rencana tanggal selesai.
+     *
+     * Tagihan selalu dibuat berurutan oleh GenerateNextInvoice dan tidak pernah
+     * dihapus (yang batal di-void), jadi jumlah tagihan = indeks periode berikutnya.
+     */
+    public function nextBillingPeriod(): ?BillingPeriod
+    {
+        $period = BillingPeriod::nth(
+            $this->start_date,
+            $this->billing_unit,
+            $this->billing_interval,
+            $this->invoices()->count(),
+        );
+
+        if ($this->end_date !== null && $period->start->greaterThanOrEqualTo($this->end_date)) {
+            return null;
+        }
+
+        return $period;
     }
 }

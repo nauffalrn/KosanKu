@@ -6,6 +6,7 @@ use App\Actions\Leases\EndLease;
 use App\Exceptions\LeaseException;
 use App\Filament\Support\Rupiah;
 use App\Models\Lease;
+use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
@@ -39,7 +40,7 @@ class EndLeaseAction extends Action
             ->schema([
                 Rupiah::input('deposit_refunded_amount')
                     ->label('Deposit yang dikembalikan')
-                    ->helperText(fn (Lease $record): string => 'Deposit awal: Rp '.number_format($record->deposit_amount, 0, ',', '.').'. Kurangi jika ada potongan kerusakan.')
+                    ->helperText(fn (Lease $record): string => 'Deposit awal: '.Money::rupiah($record->deposit_amount).'. Kurangi jika ada potongan kerusakan.')
                     ->required()
                     ->minValue(0)
                     ->maxValue(fn (Lease $record): int => $record->deposit_amount),

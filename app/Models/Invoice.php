@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\InvoiceStatus;
+use App\ValueObjects\BillingPeriod;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,5 +43,59 @@ class Invoice extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function period(): BillingPeriod
+    {
+        return new BillingPeriod($this->period_start->toImmutable(), $this->period_end->toImmutable());
+    }
+
+    public function totalAmount(): int
+    {
+        return (int) $this->items()->sum('amount');
+    }
+
+    public function paidAmount(): int
+    {
+        return (int) $this->payments()->sum('amount');
+    }
+
+    public function outstandingAmount(): int
+    {
+        return $this->totalAmount() - $this->paidAmount();
+    }
+
+    public function isOutstanding(): bool
+    {
+        return in_array($this->status, InvoiceStatus::outstanding(), true);
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->isOutstanding() && $this->due_date->lt(today());
+    }
+
+    /**
+     * Tagihan yang masih harus ditagih (belum dibayar atau baru dibayar sebagian).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function outstanding(Builder $query): void
+    {
+        $query->whereIn('status', InvoiceStatus::outstanding());
+    }
+
+    /**
+     * Tambahkan kolom total_amount dan paid_amount dalam satu query,
+     * supaya tabel tidak menghitung ulang per baris (N+1).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withAmounts(Builder $query): void
+    {
+        $query->withSum('items as total_amount', 'amount')
+            ->withSum('payments as paid_amount', 'amount');
     }
 }

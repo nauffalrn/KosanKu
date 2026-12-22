@@ -115,6 +115,33 @@ php artisan test
 
 ---
 
+## Tagihan otomatis
+
+Perintah `php artisan invoices:generate` membuat tagihan untuk setiap kontrak
+aktif yang periodenya dimulai dalam 7 hari ke depan. Perintah ini aman
+dijalankan berulang kali dan otomatis mengejar periode yang terlewat.
+
+Scheduler Laravel menjalankannya setiap hari pukul 06:00 (lihat
+`routes/console.php`). Di server production, pasang satu cron berikut:
+
+```
+* * * * * cd /path/ke/kosanku && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Untuk development, jalankan `php artisan schedule:work` di terminal terpisah,
+atau panggil `php artisan invoices:generate` secara manual.
+
+Aturan tagihan:
+
+- Jatuh tempo = awal periode (sewa dibayar di muka), mengikuti tanggal mulai kontrak.
+- Kontrak yang mulai tanggal 29–31 ditagih di tanggal terakhir untuk bulan yang
+  lebih pendek, lalu kembali ke tanggal aslinya (31 Jan, 28 Feb, 31 Mar).
+- Tagihan pertama berisi sewa + deposit. Biaya lain (listrik, denda) ditambahkan
+  lewat "Ubah rincian" selama tagihan belum dibayar.
+- Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Pengaturan.
+
+---
+
 ## Perintah sehari-hari
 
 | Perintah | Fungsi |
@@ -123,6 +150,7 @@ php artisan test
 | `vendor/bin/pint` | Rapikan format kode |
 | `php artisan migrate` | Jalankan migration baru |
 | `php artisan migrate:fresh --seed` | Reset database development dan isi data contoh |
+| `php artisan invoices:generate` | Buat tagihan untuk periode yang akan datang |
 | `php artisan make:migration create_xxx_table` | Buat migration baru |
 | `php artisan make:filament-resource Xxx --generate` | Buat halaman CRUD dari model |
 
@@ -133,6 +161,6 @@ php artisan test
 - [x] Fondasi Laravel + Filament, skema database lengkap
 - [x] Kelola kamar, penyewa, dan pengaturan
 - [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
-- [ ] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
+- [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [ ] Dashboard: kamar kosong, tagihan jatuh tempo, arus kas
 - [ ] Tiket keluhan penyewa
