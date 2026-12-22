@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Rooms\Schemas;
 
 use App\Enums\RoomStatus;
+use App\Filament\Support\Rupiah;
 use App\Models\Room;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -19,12 +20,10 @@ class RoomForm
                     ->required()
                     ->maxLength(20)
                     ->unique(ignoreRecord: true),
-                TextInput::make('monthly_price')
+                Rupiah::input('monthly_price')
                     ->label('Harga per bulan')
                     ->required()
-                    ->integer()
-                    ->minValue(1)
-                    ->prefix('Rp'),
+                    ->minValue(1),
                 Select::make('status')
                     ->label('Status')
                     ->options(self::manualStatusOptions())

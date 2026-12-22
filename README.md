@@ -31,6 +31,8 @@ bisnis kos. Desain model data dari versi Go tetap dipakai sepenuhnya, lihat
 
 ```
 app/
+├── Actions/               # Logika bisnis per use case (CreateLease, EndLease, ...)
+├── Exceptions/            # Pelanggaran aturan bisnis dengan pesan untuk admin
 ├── Enums/                 # Nilai tetap: status kamar, siklus tagihan, metode bayar, dll.
 ├── Models/                # Model Eloquent: relasi dan cast
 ├── Filament/
@@ -53,6 +55,9 @@ docs/data-model.md         # Penjelasan model data dan keputusan desain
 ### Prinsip yang diterapkan
 
 - **Single Responsibility**: form, tabel, dan halaman dipisah ke file masing-masing.
+- **Logika bisnis di `app/Actions`, bukan di Filament**: halaman Filament hanya
+  memanggil action. Aturan seperti "kamar harus kosong sebelum disewa" jadi
+  berlaku sama di mana pun dipanggil, dan bisa di-test tanpa UI.
 - **DRY**: label dan warna status ditulis sekali di `app/Enums`, lalu dipakai oleh
   form, tabel, dan filter.
 - **Aturan penting dijaga database**: misalnya "satu kamar hanya punya satu kontrak
@@ -127,7 +132,7 @@ php artisan test
 
 - [x] Fondasi Laravel + Filament, skema database lengkap
 - [x] Kelola kamar, penyewa, dan pengaturan
-- [ ] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
+- [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
 - [ ] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [ ] Dashboard: kamar kosong, tagihan jatuh tempo, arus kas
 - [ ] Tiket keluhan penyewa

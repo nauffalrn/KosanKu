@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\BillingUnit;
 use App\Enums\LeaseStatus;
+use Database\Factories\LeaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,7 +29,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Lease extends Model
 {
-    use HasUuids;
+    /** @use HasFactory<LeaseFactory> */
+    use HasFactory, HasUuids;
 
     protected function casts(): array
     {
@@ -62,5 +65,15 @@ class Lease extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function billingCycleLabel(): string
+    {
+        return $this->billing_unit->cycleLabel($this->billing_interval);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === LeaseStatus::Active;
     }
 }

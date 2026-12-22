@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BillingUnit;
 use App\Enums\LeaseStatus;
 use App\Enums\RoomStatus;
 use Database\Factories\RoomFactory;
@@ -40,5 +41,14 @@ class Room extends Model
     public function activeLease(): HasOne
     {
         return $this->hasOne(Lease::class)->where('status', LeaseStatus::Active);
+    }
+
+    /**
+     * Saran harga per siklus untuk kontrak baru. Hanya siklus bulanan yang bisa
+     * dihitung dari harga katalog; mingguan dan tahunan diisi manual oleh admin.
+     */
+    public function suggestedPricePerPeriod(BillingUnit $unit, int $interval): ?int
+    {
+        return $unit === BillingUnit::Month ? $this->monthly_price * $interval : null;
     }
 }
