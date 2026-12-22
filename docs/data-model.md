@@ -11,6 +11,8 @@ rooms ──< leases >── tenants
                      │
                      └──< payments
 
+rooms ──< tickets >── tenants (opsional)
+
 settings (satu baris)
 ```
 
@@ -25,6 +27,7 @@ settings (satu baris)
 | `invoice_items` | Rincian tagihan | Total tagihan = jumlah item (dynamic billing). |
 | `payments` | Pembayaran | Boleh cicil, immutable. |
 | `settings` | Pengaturan kos | Tabel singleton: `id` selalu 1, dijaga CHECK constraint. |
+| `tickets` | Keluhan penyewa | Selalu terkait kamar; pelapor opsional. Status selesai wajib punya `resolved_at`. |
 
 ## Keputusan desain
 
@@ -98,6 +101,18 @@ settings tidak mengubah kontrak yang sudah berjalan.
 `leases.deposit_amount` adalah deposit yang disepakati. Saat kontrak berakhir,
 `deposit_refunded_amount` mencatat jumlah yang dikembalikan (boleh sebagian
 jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
+
+### 9. Keluhan (`tickets`)
+
+Penyewa belum punya akun, jadi keluhan (biasanya lewat WhatsApp) dicatat oleh
+admin. Keluhan selalu tentang satu kamar, karena riwayat perbaikan melekat ke
+kamar, bukan ke orang. Pelapor opsional dan otomatis jadi `NULL` jika data
+penyewanya dihapus.
+
+Status: `open` (Baru) → `in_progress` (Dikerjakan) → `resolved` (Selesai), dan
+bisa dibuka lagi. Perpindahan status hanya lewat method di model `Ticket`
+(`start`, `resolve`, `reopen`); kolom `status` tidak bisa diisi lewat form.
+Menyelesaikan keluhan wajib menyertakan catatan penyelesaian.
 
 ## Yang sengaja belum dibuat (YAGNI)
 

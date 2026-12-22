@@ -37,6 +37,21 @@ class Room extends Model
         return $this->hasMany(Lease::class);
     }
 
+    /** @return HasMany<Ticket, $this> */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+
+    /**
+     * Kamar yang punya riwayat kontrak atau keluhan tidak boleh dihapus
+     * (database juga menolaknya lewat foreign key).
+     */
+    public function hasHistory(): bool
+    {
+        return $this->leases()->exists() || $this->tickets()->exists();
+    }
+
     /** @return HasOne<Lease, $this> */
     public function activeLease(): HasOne
     {

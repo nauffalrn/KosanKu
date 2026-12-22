@@ -6,8 +6,10 @@ use App\Actions\Invoices\RecordPayment;
 use App\Actions\Leases\CreateLease;
 use App\Enums\BillingUnit;
 use App\Enums\PaymentMethod;
+use App\Enums\TicketPriority;
 use App\Models\Room;
 use App\Models\Tenant;
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -57,5 +59,16 @@ class DatabaseSeeder extends Seeder
         $firstInvoice = Room::query()->where('number', 'A01')->sole()
             ->leases()->sole()->invoices()->orderBy('period_start')->first();
         app(RecordPayment::class)->handle($firstInvoice, $firstInvoice->outstandingAmount(), PaymentMethod::Cash, now()->subMonths(2));
+
+        // Dua keluhan contoh: satu baru, satu sudah selesai.
+        $a01 = Room::query()->where('number', 'A01')->sole();
+        Ticket::factory()->create([
+            'room_id' => $a01->id,
+            'tenant_id' => $a01->activeLease->tenant_id,
+            'title' => 'AC tidak dingin',
+            'priority' => TicketPriority::High,
+        ]);
+        Ticket::factory()->create(['room_id' => $a01->id, 'title' => 'Lampu kamar mandi mati'])
+            ->resolve('Lampu diganti LED 9W.');
     }
 }
