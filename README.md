@@ -1,11 +1,7 @@
-# Kosanku API
+# KosanKu
 
-Backend REST API untuk Kosanku, sistem manajemen kos untuk pemilik kos:
-kamar, penyewa, tagihan, arus kas, dan tiket keluhan.
-
-Backend ini dirancang supaya nanti bisa diakses dari tiga "pintu" yang memakai
-logika bisnis yang sama: REST API (frontend), MCP server (AI assistant), dan
-webhook (integrasi milik user).
+Aplikasi manajemen kos untuk pemilik kos: kamar, penyewa, kontrak sewa,
+tagihan, dan pembayaran. Antarmukanya berupa panel admin berbasis web.
 
 ---
 
@@ -13,76 +9,62 @@ webhook (integrasi milik user).
 
 | Bagian | Pilihan | Alasan |
 |---|---|---|
-| Bahasa | Go 1.24+ | Cepat, sederhana, standard library lengkap. Go 1.24 dibutuhkan untuk `go tool`. |
-| Router | `net/http` (standard library) | Sejak Go 1.22 sudah mendukung `GET /rooms/{id}`. Tidak perlu framework (KISS). |
-| Database | PostgreSQL 17 | Relasional, cocok untuk data tagihan dan pembayaran yang butuh konsistensi. |
-| Akses DB | `database/sql` + driver `pgx` | SQL ditulis eksplisit, mudah dipelajari. Bisa diganti ke `sqlc` nanti tanpa mengubah service. |
-| Migration | `goose` (dipasang lewat `go tool`) | Versi tercatat di `go.mod`, jadi semua developer memakai versi yang sama. |
-| Logging | `log/slog` (standard library) | Structured logging tanpa dependency tambahan. |
-| Lint | `golangci-lint` v2 | Menjaga konsistensi gaya dan menangkap bug umum. |
+| Bahasa | PHP 8.3+ | Ekosistem web matang, hosting murah dan mudah. |
+| Framework | Laravel 13 | Auth, ORM, migration, validasi, enkripsi, dan queue sudah tersedia. Tidak perlu merakit sendiri. |
+| Panel admin | Filament 5 | Halaman CRUD, tabel, filter, form, dan login jadi dengan sedikit kode. Cocok untuk pengguna utama app ini: pemilik kos. |
+| Database | PostgreSQL 17 | Relasional dan konsisten untuk data keuangan. Mendukung CHECK constraint dan partial unique index yang dipakai skema ini. |
+| Test | PHPUnit + Livewire testing | Test memakai PostgreSQL asli, bukan SQLite, supaya constraint database ikut teruji. |
+| Format kode | Laravel Pint | Gaya kode konsisten tanpa perlu diatur manual. |
+
+### Kenapa pindah dari Go?
+
+Versi awal project ini memakai Go dengan REST API buatan sendiri. Untuk app
+yang isinya sebagian besar CRUD dan panel admin, Go terlalu banyak boilerplate:
+setiap fitur butuh SQL manual, DTO, handler, dan frontend terpisah. Laravel +
+Filament memberi semua itu langsung (KISS), sehingga fokus bisa ke logika
+bisnis kos. Desain model data dari versi Go tetap dipakai sepenuhnya, lihat
+[`docs/data-model.md`](docs/data-model.md).
 
 ---
 
-## Struktur folder
+## Struktur folder penting
 
 ```
-kosanku-api/
-├── cmd/
-│   └── api/                 # entry point REST API
-│       ├── main.go          # composition root: config, DB, server, graceful shutdown
-│       └── router.go        # merakit semua modul fitur
-├── internal/                # kode yang tidak bisa di-import project lain
-│   ├── apperr/              # error aplikasi yang tidak bergantung pada HTTP
-│   ├── config/              # baca environment variable
-│   ├── health/              # /healthz dan /readyz
-│   ├── platform/            # infrastruktur bersama
-│   │   ├── database/        # koneksi PostgreSQL + helper error
-│   │   └── httpx/           # respons JSON, decode request, middleware
-│   └── room/                # modul fitur: kamar (contoh pola untuk modul lain)
-├── migrations/              # file SQL migration (goose)
-├── docker-compose.yml       # PostgreSQL untuk development
-├── Makefile                 # perintah sehari-hari
-└── .env.example             # contoh konfigurasi
-```
-
-### Kenapa dikelompokkan per fitur (`room/`, nanti `tenant/`, `billing/`)?
-
-Alternatifnya adalah per layer (`handlers/`, `services/`, `repositories/`).
-Masalahnya, untuk mengubah satu fitur kamu harus membuka banyak folder.
-Dengan per fitur, semua yang berhubungan dengan kamar ada di satu folder.
-Ini membuat project tetap mudah dinavigasi saat fiturnya bertambah banyak.
-
-### Susunan file di setiap modul fitur
-
-| File | Tanggung jawab | Boleh bergantung pada |
-|---|---|---|
-| `room.go` | Entity, aturan validasi, error modul | `apperr` |
-| `repository.go` | Interface penyimpanan data | (tidak ada) |
-| `service.go` | Use case: alur bisnis | `Repository` (interface) |
-| `postgres.go` | Implementasi `Repository` dengan SQL | `database/sql`, `platform/database` |
-| `dto.go` | Bentuk JSON request dan respons | entity |
-| `handler.go` | Adapter HTTP | `Service`, `platform/httpx` |
-
-**Aturan utama: dependency selalu mengarah ke dalam.**
-Handler memanggil Service. Service memanggil Repository lewat interface.
-Service tidak pernah tahu soal HTTP atau SQL. Karena itu, nanti MCP server
-cukup memanggil `room.Service` yang sama, tanpa menulis ulang logika bisnis.
-
-```
-HTTP handler ─┐
-              ├──► Service ──► Repository (interface) ◄── PostgresRepository
-MCP (nanti) ──┘
+app/
+├── Actions/               # Logika bisnis per use case (CreateLease, EndLease, ...)
+├── Exceptions/            # Pelanggaran aturan bisnis dengan pesan untuk admin
+├── Enums/                 # Nilai tetap: status kamar, siklus tagihan, metode bayar, dll.
+├── Models/                # Model Eloquent: relasi dan cast
+├── Filament/
+│   ├── Resources/         # Halaman CRUD per entitas (Rooms, Tenants, ...)
+│   │   └── Rooms/
+│   │       ├── RoomResource.php   # Mendaftarkan halaman dan label
+│   │       ├── Schemas/           # Definisi form
+│   │       ├── Tables/            # Definisi tabel
+│   │       └── Pages/             # Halaman list, create, edit
+│   └── Pages/             # Halaman khusus (Pengaturan)
+└── Providers/Filament/    # Konfigurasi panel admin
+database/
+├── migrations/            # Skema database
+├── factories/             # Data palsu untuk test dan seeder
+└── seeders/               # Data contoh untuk development
+tests/Feature/             # Test fitur dan test constraint database
+docs/data-model.md         # Penjelasan model data dan keputusan desain
 ```
 
 ### Prinsip yang diterapkan
 
-- **Single Responsibility**: tiap file punya satu tugas (lihat tabel di atas).
-- **Open/Closed**: menambah modul baru cukup menambah baris di `cmd/api/router.go`.
-- **Dependency Inversion**: Service bergantung pada interface `Repository`,
-  sehingga unit test memakai fake repository tanpa database.
-- **DRY**: format respons, pemetaan error, dan decode JSON hanya ada di `httpx`.
-- **KISS / YAGNI**: tanpa framework, tanpa ORM, tanpa fitur yang belum dibutuhkan
-  (pagination, auth, cache ditambahkan saat memang perlu).
+- **Single Responsibility**: form, tabel, dan halaman dipisah ke file masing-masing.
+- **Logika bisnis di `app/Actions`, bukan di Filament**: halaman Filament hanya
+  memanggil action. Aturan seperti "kamar harus kosong sebelum disewa" jadi
+  berlaku sama di mana pun dipanggil, dan bisa di-test tanpa UI.
+- **DRY**: label dan warna status ditulis sekali di `app/Enums`, lalu dipakai oleh
+  form, tabel, dan filter.
+- **Aturan penting dijaga database**: misalnya "satu kamar hanya punya satu kontrak
+  aktif" memakai partial unique index, jadi tetap aman walaupun ada dua request
+  bersamaan.
+- **KISS / YAGNI**: pakai fitur bawaan Laravel/Filament dulu. Fitur yang belum
+  dibutuhkan tidak dibuat.
 
 ---
 
@@ -90,119 +72,95 @@ MCP (nanti) ──┘
 
 ### Prasyarat
 
-- Go 1.24 atau lebih baru
+- PHP 8.3+ dengan ekstensi `pdo_pgsql`, `intl`, dan `zip`
+- Composer 2
 - Docker Desktop (untuk PostgreSQL)
-- `make` (opsional; di Windows lihat bagian "Windows tanpa make")
-- `golangci-lint` v2 (opsional, untuk `make lint`)
 
 ### Langkah pertama kali
 
 ```bash
-cp .env.example .env     # buat konfigurasi lokal (Windows CMD: copy .env.example .env)
-go mod download          # download dependency sesuai go.mod
-make db-up               # jalankan PostgreSQL di Docker
-make migrate-up          # buat tabel
-make run                 # jalankan API di http://localhost:8080
+composer install
+cp .env.example .env
+php artisan key:generate
+docker compose up -d --wait
+php artisan migrate --seed
+php artisan serve
 ```
 
-### Coba endpoint
+Buka http://localhost:8000. Login dengan akun dari seeder:
+
+- Email: `admin@kosanku.test`
+- Password: `password`
+
+Seeder hanya untuk development. Di production, buat admin dengan
+`php artisan make:filament-user`.
+
+**Penting:** `APP_KEY` dipakai untuk mengenkripsi nomor KTP penyewa. Simpan
+`APP_KEY` production di tempat aman. Jika hilang, data terenkripsi tidak bisa
+dibuka lagi.
+
+### Menjalankan test
+
+Test memakai database PostgreSQL terpisah bernama `kosanku_test`. Buat sekali saja:
 
 ```bash
-# health check
-curl localhost:8080/readyz
-
-# buat kamar
-curl -X POST localhost:8080/v1/rooms \
-  -H "Content-Type: application/json" \
-  -d '{"number":"A01","monthly_price":1500000}'
-
-# daftar kamar
-curl localhost:8080/v1/rooms
-
-# ubah sebagian data kamar (ganti {id} dengan id dari respons sebelumnya)
-curl -X PATCH localhost:8080/v1/rooms/{id} \
-  -H "Content-Type: application/json" \
-  -d '{"status":"maintenance"}'
+docker compose exec postgres createdb -U kosanku kosanku_test
 ```
 
-### Format respons
+Lalu jalankan:
 
-Semua endpoint memakai format yang sama:
-
-```json
-{ "data": { "id": "…", "number": "A01", "monthly_price": 1500000, "status": "available" } }
+```bash
+php artisan test
 ```
 
-```json
-{
-  "error": {
-    "code": "invalid_argument",
-    "message": "data kamar tidak valid",
-    "fields": { "monthly_price": "harus lebih dari 0" }
-  }
-}
+---
+
+## Tagihan otomatis
+
+Perintah `php artisan invoices:generate` membuat tagihan untuk setiap kontrak
+aktif yang periodenya dimulai dalam 7 hari ke depan. Perintah ini aman
+dijalankan berulang kali dan otomatis mengejar periode yang terlewat.
+
+Scheduler Laravel menjalankannya setiap hari pukul 06:00 (lihat
+`routes/console.php`). Di server production, pasang satu cron berikut:
+
+```
+* * * * * cd /path/ke/kosanku && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-| `code` | Status HTTP | Arti |
-|---|---|---|
-| `invalid_argument` | 400 | Input tidak valid |
-| `not_found` | 404 | Data tidak ditemukan |
-| `conflict` | 409 | Bentrok dengan data lain, misalnya nomor kamar sudah dipakai |
-| `internal` | 500 | Kesalahan server (detail hanya ada di log) |
+Untuk development, jalankan `php artisan schedule:work` di terminal terpisah,
+atau panggil `php artisan invoices:generate` secara manual.
+
+Aturan tagihan:
+
+- Jatuh tempo = awal periode (sewa dibayar di muka), mengikuti tanggal mulai kontrak.
+- Kontrak yang mulai tanggal 29–31 ditagih di tanggal terakhir untuk bulan yang
+  lebih pendek, lalu kembali ke tanggal aslinya (31 Jan, 28 Feb, 31 Mar).
+- Tagihan pertama berisi sewa + deposit. Biaya lain (listrik, denda) ditambahkan
+  lewat "Ubah rincian" selama tagihan belum dibayar.
+- Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Pengaturan.
 
 ---
 
 ## Perintah sehari-hari
 
-Jalankan `make` tanpa argumen untuk melihat semua perintah.
-
 | Perintah | Fungsi |
 |---|---|
-| `make test` | Jalankan semua test |
-| `make cover` | Test + laporan coverage |
-| `make lint` | Jalankan linter |
-| `make fmt` | Rapikan format kode |
-| `make migrate-new name=create_tenants` | Buat file migration baru |
-| `make migrate-status` | Lihat migration yang sudah/belum jalan |
-
-### Windows tanpa make
-
-Jalankan dari folder project di CMD atau PowerShell. `go run` otomatis membaca `.env`.
-
-| Setara dengan | Perintah |
-|---|---|
-| `make db-up` | `docker compose up -d --wait` |
-| `make migrate-up` | `go tool goose -dir migrations postgres "postgres://kosanku:kosanku@localhost:5432/kosanku?sslmode=disable" up` |
-| `make migrate-status` | sama seperti di atas, ganti `up` dengan `status` |
-| `make migrate-new name=x` | `go tool goose -dir migrations -s create x sql` |
-| `make run` | `go run ./cmd/api` |
-| `make test` | `go test ./...` |
-| `make lint` | `golangci-lint run ./...` |
-
-Sesuaikan connection string jika isi `DATABASE_URL` di `.env` berbeda.
-
----
-
-## Checklist menambah modul fitur baru
-
-Contoh: modul `tenant`.
-
-1. `make migrate-new name=create_tenants`, lalu tulis SQL `Up` dan `Down`.
-2. Buat folder `internal/tenant/` dengan file yang sama seperti `internal/room/`.
-3. Tulis aturan bisnis di `tenant.go` dan test-nya dulu di `service_test.go`.
-4. Implementasikan `postgres.go`, lalu `handler.go` dan `dto.go`.
-5. Daftarkan di `cmd/api/router.go`.
-6. Jalankan `make test` dan `make lint` sebelum commit.
+| `php artisan test` | Jalankan semua test |
+| `vendor/bin/pint` | Rapikan format kode |
+| `php artisan migrate` | Jalankan migration baru |
+| `php artisan migrate:fresh --seed` | Reset database development dan isi data contoh |
+| `php artisan invoices:generate` | Buat tagihan untuk periode yang akan datang |
+| `php artisan make:migration create_xxx_table` | Buat migration baru |
+| `php artisan make:filament-resource Xxx --generate` | Buat halaman CRUD dari model |
 
 ---
 
 ## Roadmap
 
-- [x] Fondasi project + modul `room`
-- [x] Desain model data inti (lihat [docs/data-model.md](docs/data-model.md))
-- [ ] Modul `tenant`, `lease`, `billing` (invoice + payment), `settings`, `ticket`
-- [ ] Autentikasi admin
-- [ ] Dokumentasi OpenAPI (kontrak untuk frontend)
-- [ ] MCP server lokal (stdio) dengan tool baca
-- [ ] MCP server remote + OAuth
-- [ ] Public API dengan API key + webhook (outbox, queue, signature HMAC)
+- [x] Fondasi Laravel + Filament, skema database lengkap
+- [x] Kelola kamar, penyewa, dan pengaturan
+- [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
+- [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
+- [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
+- [x] Keluhan penyewa (dicatat admin, status Baru → Dikerjakan → Selesai)

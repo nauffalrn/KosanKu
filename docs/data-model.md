@@ -1,6 +1,8 @@
 # Model Data Kosanku
 
 Dokumen ini menjelaskan tabel inti dan alasan di balik setiap keputusan desain.
+Skemanya ada di `database/migrations/`, dan constraint pentingnya diuji di
+`tests/Feature/DatabaseConstraintsTest.php`.
 
 ```
 rooms ──< leases >── tenants
@@ -8,6 +10,8 @@ rooms ──< leases >── tenants
              └──< invoices ──< invoice_items
                      │
                      └──< payments
+
+rooms ──< tickets >── tenants (opsional)
 
 settings (satu baris)
 ```
@@ -22,7 +26,8 @@ settings (satu baris)
 | `invoices` | Tagihan per periode | Maks. 1 tagihan per kontrak per periode. |
 | `invoice_items` | Rincian tagihan | Total tagihan = jumlah item (dynamic billing). |
 | `payments` | Pembayaran | Boleh cicil, immutable. |
-| `settings` | Pengaturan kos | Tabel singleton (satu baris). |
+| `settings` | Pengaturan kos | Tabel singleton: `id` selalu 1, dijaga CHECK constraint. |
+| `tickets` | Keluhan penyewa | Selalu terkait kamar; pelapor opsional. Status selesai wajib punya `resolved_at`. |
 
 ## Keputusan desain
 
@@ -43,7 +48,7 @@ ditagih setiap tanggal 12.
 
 **Kasus tepi:** kontrak mulai tanggal 31. Bulan yang tidak punya tanggal 31
 memakai tanggal terakhir bulan itu. Aturan ini diimplementasikan dan di-test
-di modul billing, bukan di database.
+di kode tagihan (Laravel), bukan di database.
 
 ### 2. Harga di-snapshot ke kontrak (`leases.price_per_period`)
 
@@ -97,6 +102,18 @@ settings tidak mengubah kontrak yang sudah berjalan.
 `deposit_refunded_amount` mencatat jumlah yang dikembalikan (boleh sebagian
 jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
 
+### 9. Keluhan (`tickets`)
+
+Penyewa belum punya akun, jadi keluhan (biasanya lewat WhatsApp) dicatat oleh
+admin. Keluhan selalu tentang satu kamar, karena riwayat perbaikan melekat ke
+kamar, bukan ke orang. Pelapor opsional dan otomatis jadi `NULL` jika data
+penyewanya dihapus.
+
+Status: `open` (Baru) → `in_progress` (Dikerjakan) → `resolved` (Selesai), dan
+bisa dibuka lagi. Perpindahan status hanya lewat method di model `Ticket`
+(`start`, `resolve`, `reopen`); kolom `status` tidak bisa diisi lewat form.
+Menyelesaikan keluhan wajib menyertakan catatan penyelesaian.
+
 ## Yang sengaja belum dibuat (YAGNI)
 
 | Fitur | Kapan ditambahkan |
@@ -104,4 +121,11 @@ jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
 | Diskon | Saat benar-benar dibutuhkan; bisa sebagai `kind` baru di `invoice_items`. |
 | Tarif per kamar untuk mingguan/tahunan (`room_rates`) | Jika admin sering menyewakan non-bulanan dengan harga tetap. |
 | Akun login penyewa | Bersama modul autentikasi. |
-| Tabel webhook dan outbox | Saat mengerjakan fitur webhook. |
+
+## Catatan implementasi Laravel
+
+- Primary key memakai UUID (`HasUuids`, UUIDv7 yang berurutan waktu).
+- Nilai enum (status, jenis item, metode bayar) didefinisikan di `app/Enums`.
+  CHECK constraint di migration sengaja menulis nilainya manual, karena
+  migration adalah catatan sejarah dan tidak boleh ikut berubah saat kode berubah.
+- `tenants.id_card_number` disimpan terenkripsi dengan `APP_KEY` (cast `encrypted`).

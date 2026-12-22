@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature\Filament;
+
+use App\Actions\Invoices\GenerateNextInvoice;
+use App\Actions\Invoices\RecordPayment;
+use App\Enums\InvoiceItemKind;
+use App\Enums\InvoiceStatus;
+use App\Enums\PaymentMethod;
+use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\Invoices\Pages\EditInvoice;
+use App\Filament\Resources\Invoices\Pages\ListInvoices;
+use App\Filament\Resources\Invoices\Pages\ViewInvoice;
+use App\Filament\Resources\Leases\Pages\ViewLease;
+use App\Models\Invoice;
+use App\Models\Lease;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class InvoiceResourceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
+
+    public function test_admin_can_generate_the_next_invoice_from_a_lease(): void
+    {
+        $lease = Lease::factory()->create();
+
+        Livewire::test(ViewLease::class, ['record' => $lease->getRouteKey()])
+            ->callAction('generateNextInvoice')
+            ->assertNotified('Tagihan dibuat')
+            ->assertRedirect(InvoiceResource::getUrl('view', ['record' => $lease->invoices()->sole()]));
+    }
+
+    public function test_outstanding_tab_hides_paid_invoices(): void
+    {
+        $unpaid = $this->createInvoice();
+        $paid = $this->createInvoice();
+        app(RecordPayment::class)->handle($paid, $paid->outstandingAmount(), PaymentMethod::Cash, now());
+
+        Livewire::test(ListInvoices::class)
+            ->assertCanSeeTableRecords([$unpaid])
+            ->assertCanNotSeeTableRecords([$paid])
+            ->set('activeTab', 'all')
+            ->assertCanSeeTableRecords([$unpaid, $paid]);
+    }
+
+    public function test_admin_can_record_a_payment(): void
+    {
+        $invoice = $this->createInvoice(rent: 1_500_000);
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('recordPayment', data: [
+                'amount' => 1_000_000,
+                'method' => PaymentMethod::BankTransfer->value,
+                'paid_at' => now()->subHour()->toDateTimeString(),
+            ])
+            ->assertHasNoActionErrors()
+            ->assertNotified('Pembayaran dicatat');
+
+        $this->assertSame(InvoiceStatus::PartiallyPaid, $invoice->fresh()->status);
+        $this->assertSame(PaymentMethod::BankTransfer, $invoice->payments()->sole()->method);
+    }
+
+    public function test_payment_form_rejects_more_than_outstanding(): void
+    {
+        $invoice = $this->createInvoice(rent: 1_500_000);
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('recordPayment', data: ['amount' => 2_000_000])
+            ->assertHasActionErrors(['amount' => 'max']);
+    }
+
+    public function test_admin_can_add_an_electricity_item(): void
+    {
+        $invoice = $this->createInvoice(rent: 1_500_000);
+        $rent = $invoice->items()->sole();
+
+        Livewire::test(EditInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->fillForm([
+                'items' => [
+                    "record-{$rent->id}" => [
+                        'kind' => InvoiceItemKind::Rent->value,
+                        'description' => $rent->description,
+                        'amount' => $rent->amount,
+                    ],
+                    'new' => [
+                        'kind' => InvoiceItemKind::Electricity->value,
+                        'description' => 'Listrik 100 kWh',
+                        'amount' => 150_000,
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(1_650_000, $invoice->fresh()->totalAmount());
+    }
+
+    public function test_invoice_with_payment_cannot_be_edited(): void
+    {
+        $invoice = $this->createInvoice();
+        app(RecordPayment::class)->handle($invoice, 100_000, PaymentMethod::Cash, now());
+
+        $this->get(InvoiceResource::getUrl('edit', ['record' => $invoice]))->assertForbidden();
+    }
+
+    public function test_admin_can_void_an_unpaid_invoice(): void
+    {
+        $invoice = $this->createInvoice();
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('void')
+            ->assertNotified('Tagihan dibatalkan');
+
+        $this->assertSame(InvoiceStatus::Void, $invoice->fresh()->status);
+    }
+
+    private function createInvoice(int $rent = 1_500_000): Invoice
+    {
+        $lease = Lease::factory()->create(['price_per_period' => $rent, 'deposit_amount' => 0]);
+
+        return app(GenerateNextInvoice::class)->handle($lease);
+    }
+}
