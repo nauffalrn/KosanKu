@@ -65,6 +65,22 @@ class Invoice extends Model
         return $this->totalAmount() - $this->paidAmount();
     }
 
+    /**
+     * Total sisa tagihan (jumlah item dikurangi jumlah pembayaran) dari
+     * sekumpulan tagihan, dihitung di database dengan dua query agregat.
+     *
+     * @param  Builder<self>  $invoices
+     */
+    public static function balanceOf(Builder $invoices): int
+    {
+        $ids = $invoices->select('id');
+
+        $billed = InvoiceItem::query()->whereIn('invoice_id', $ids)->sum('amount');
+        $paid = Payment::query()->whereIn('invoice_id', $ids)->sum('amount');
+
+        return (int) $billed - (int) $paid;
+    }
+
     public function isOutstanding(): bool
     {
         return in_array($this->status, InvoiceStatus::outstanding(), true);

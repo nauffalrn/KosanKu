@@ -162,5 +162,5 @@ Aturan tagihan:
 - [x] Kelola kamar, penyewa, dan pengaturan
 - [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
 - [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
-- [ ] Dashboard: kamar kosong, tagihan jatuh tempo, arus kas
+- [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
 - [ ] Tiket keluhan penyewa
