@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BillingUnit;
+use App\Enums\LeaseStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'room_id',
+    'tenant_id',
+    'start_date',
+    'end_date',
+    'billing_unit',
+    'billing_interval',
+    'price_per_period',
+    'deposit_amount',
+    'deposit_refunded_amount',
+    'electricity_included',
+    'water_included',
+    'status',
+    'ended_at',
+])]
+class Lease extends Model
+{
+    use HasUuids;
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'billing_unit' => BillingUnit::class,
+            'billing_interval' => 'integer',
+            'price_per_period' => 'integer',
+            'deposit_amount' => 'integer',
+            'deposit_refunded_amount' => 'integer',
+            'electricity_included' => 'boolean',
+            'water_included' => 'boolean',
+            'status' => LeaseStatus::class,
+            'ended_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Room, $this> */
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+}

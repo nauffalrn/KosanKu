@@ -1,6 +1,8 @@
 # Model Data Kosanku
 
 Dokumen ini menjelaskan tabel inti dan alasan di balik setiap keputusan desain.
+Skemanya ada di `database/migrations/`, dan constraint pentingnya diuji di
+`tests/Feature/DatabaseConstraintsTest.php`.
 
 ```
 rooms ──< leases >── tenants
@@ -22,7 +24,7 @@ settings (satu baris)
 | `invoices` | Tagihan per periode | Maks. 1 tagihan per kontrak per periode. |
 | `invoice_items` | Rincian tagihan | Total tagihan = jumlah item (dynamic billing). |
 | `payments` | Pembayaran | Boleh cicil, immutable. |
-| `settings` | Pengaturan kos | Tabel singleton (satu baris). |
+| `settings` | Pengaturan kos | Tabel singleton: `id` selalu 1, dijaga CHECK constraint. |
 
 ## Keputusan desain
 
@@ -43,7 +45,7 @@ ditagih setiap tanggal 12.
 
 **Kasus tepi:** kontrak mulai tanggal 31. Bulan yang tidak punya tanggal 31
 memakai tanggal terakhir bulan itu. Aturan ini diimplementasikan dan di-test
-di modul billing, bukan di database.
+di kode tagihan (Laravel), bukan di database.
 
 ### 2. Harga di-snapshot ke kontrak (`leases.price_per_period`)
 
@@ -104,4 +106,11 @@ jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
 | Diskon | Saat benar-benar dibutuhkan; bisa sebagai `kind` baru di `invoice_items`. |
 | Tarif per kamar untuk mingguan/tahunan (`room_rates`) | Jika admin sering menyewakan non-bulanan dengan harga tetap. |
 | Akun login penyewa | Bersama modul autentikasi. |
-| Tabel webhook dan outbox | Saat mengerjakan fitur webhook. |
+
+## Catatan implementasi Laravel
+
+- Primary key memakai UUID (`HasUuids`, UUIDv7 yang berurutan waktu).
+- Nilai enum (status, jenis item, metode bayar) didefinisikan di `app/Enums`.
+  CHECK constraint di migration sengaja menulis nilainya manual, karena
+  migration adalah catatan sejarah dan tidak boleh ikut berubah saat kode berubah.
+- `tenants.id_card_number` disimpan terenkripsi dengan `APP_KEY` (cast `encrypted`).
