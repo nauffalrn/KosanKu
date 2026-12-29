@@ -7,7 +7,8 @@ services:
             POSTGRES_PASSWORD: kosanku
             POSTGRES_DB: kosanku
         ports:
-            - "5433:5432"
+            # Hanya bisa diakses dari komputer ini, tidak dari jaringan Wi-Fi yang sama.
+            - "127.0.0.1:5433:5432"
         volumes:
             - pgdata:/var/lib/postgresql/data
         healthcheck:

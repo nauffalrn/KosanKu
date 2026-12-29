@@ -94,8 +94,7 @@ beserta pembayarannya, dan 24 keluhan (sebagian dengan foto contoh). Listrik di 
 contoh tidak termasuk sewa dan tidak ditagihkan: penyewa membayarnya sendiri. Nomor
 WhatsApp contoh sengaja tidak valid supaya tidak pernah milik orang sungguhan.
 
-Seeder hanya untuk development. Di production, buat admin dengan
-`php artisan make:filament-user`.
+Seeder hanya untuk development dan menolak jalan di production.
 
 **Penting:** `APP_KEY` dipakai untuk mengenkripsi nomor KTP penyewa. Simpan
 `APP_KEY` production di tempat aman. Jika hilang, data terenkripsi tidak bisa
@@ -200,6 +199,23 @@ Aturan tagihan:
   pesan yang sudah terisi. Admin melampirkan PDF lalu menekan kirim, karena tautan
   `wa.me` tidak bisa membawa file. Template pesannya diatur di Settings.
 - Surat tagihan (PDF) juga bisa diunduh sendiri. Tagihan batal tidak bisa diunduh.
+
+---
+
+## Daftar cek production
+
+- [ ] `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, dan `APP_URL` berisi alamat HTTPS.
+- [ ] `.env`: `SESSION_SECURE_COOKIE=true` supaya cookie login hanya dikirim lewat HTTPS.
+- [ ] Password database baru, bukan `kosanku`. Port database tidak dibuka ke internet.
+- [ ] Jika memakai reverse proxy atau Cloudflare, atur `trustProxies` di `bootstrap/app.php`. Tanpa
+      itu semua pengunjung terbaca sebagai satu IP, dan batas percobaan form keluhan berlaku
+      untuk mereka bersama-sama.
+- [ ] `composer install --no-dev --optimize-autoloader`, lalu `php artisan migrate --force`.
+- [ ] `php artisan optimize` dan `php artisan filament:optimize` setiap selesai deploy.
+- [ ] Buat admin dengan `php artisan make:filament-user` dan password yang kuat.
+- [ ] Pasang cron untuk tagihan otomatis (lihat "Tagihan otomatis").
+- [ ] Backup rutin database dan folder `storage/app/private`. Simpan `APP_KEY` di tempat terpisah.
+- [ ] Jalankan `composer audit` berkala, dan segera update package yang rentan.
 
 ---
 
