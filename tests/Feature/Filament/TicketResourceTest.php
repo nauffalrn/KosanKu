@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\CostBearer;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Filament\Resources\Rooms\Pages\EditRoom;
@@ -15,6 +16,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Support\PrivateFile;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -94,6 +96,42 @@ class TicketResourceTest extends TestCase
             ->callAction('reopen');
 
         $this->assertSame(TicketStatus::Open, $ticket->fresh()->status);
+    }
+
+    public function test_admin_records_and_removes_a_repair_cost(): void
+    {
+        $lease = Lease::factory()->create();
+        $ticket = Ticket::factory()->create(['room_id' => $lease->room_id, 'tenant_id' => $lease->tenant_id]);
+
+        Livewire::test(ViewTicket::class, ['record' => $ticket->getRouteKey()])
+            ->callAction('resolve', data: ['resolution' => 'Remote diganti', 'cost' => '90.000', 'bearer' => CostBearer::Tenant->value])
+            ->assertHasNoActionErrors()
+            ->assertSee('Repair costs')
+            ->assertSee('On the next invoice');
+
+        $cost = $ticket->costs()->sole();
+        $this->assertSame(90_000, $cost->amount);
+        $this->assertSame($lease->id, $cost->lease_id);
+
+        Livewire::test(ViewTicket::class, ['record' => $ticket->getRouteKey()])
+            ->callAction(TestAction::make('removeCost')->arguments(['cost' => $cost->id])->schemaComponent('costs.0.actions', schema: 'infolist'))
+            ->assertNotified('Cost removed');
+
+        $this->assertModelMissing($cost);
+    }
+
+    public function test_vacant_room_cannot_charge_a_tenant(): void
+    {
+        $ticket = Ticket::factory()->create();
+
+        Livewire::test(ViewTicket::class, ['record' => $ticket->getRouteKey()])
+            ->mountAction('resolve')
+            ->assertFormFieldHidden('bearer')
+            ->fillForm(['resolution' => 'Dicat ulang', 'cost' => 50_000])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $this->assertNull($ticket->costs()->sole()->lease_id);
     }
 
     public function test_resolve_requires_a_resolution_note(): void

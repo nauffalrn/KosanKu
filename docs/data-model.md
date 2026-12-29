@@ -12,6 +12,8 @@ rooms ──< leases >── tenants
                      └──< payments
 
 rooms ──< tickets >── tenants (opsional)
+             │
+             └──< ticket_costs >── leases, invoices (opsional)
 
 settings (satu baris)
 ```
@@ -26,6 +28,7 @@ settings (satu baris)
 | `invoices` | Tagihan per periode | Maks. 1 tagihan per kontrak per periode. |
 | `invoice_items` | Rincian tagihan | Total tagihan = jumlah item (dynamic billing). |
 | `payments` | Pembayaran | Boleh cicil, immutable. |
+| `ticket_costs` | Biaya perbaikan keluhan | `lease_id` terisi = ditanggung penyewa. |
 | `settings` | Pengaturan kos | Tabel singleton: `id` selalu 1, dijaga CHECK constraint. |
 | `tickets` | Keluhan penyewa | Selalu terkait kamar; pelapor opsional. Status selesai wajib punya `resolved_at`. |
 
@@ -136,6 +139,16 @@ ke tabel `fees`.
 Teks WhatsApp untuk menagih. `{tenant}`, `{room}`, `{period}`, `{amount}`, dan `{due_date}`
 diganti saat tombolnya diklik, jadi nominalnya selalu sisa tagihan terbaru.
 
+### 12. Biaya perbaikan (`ticket_costs`)
+
+Tabel sendiri, bukan kolom di `tickets`, karena keluhan yang dibuka lagi bisa menimbulkan
+biaya kedua. Bulan pengeluaran mengikuti `created_at`, yaitu saat keluhan diselesaikan.
+
+Setiap biaya dihitung sebagai pengeluaran, termasuk yang ditanggung penyewa: pemilik
+membayar tukang dulu, lalu uangnya kembali lewat tagihan. `invoice_id` mencatat di tagihan
+mana biaya ditagihkan, sehingga tidak pernah ditagih dua kali. Jika tagihannya dibatalkan,
+kolom itu dikosongkan dan biayanya ikut tagihan berikutnya.
+
 ## Yang sengaja belum dibuat (YAGNI)
 
 | Fitur | Kapan ditambahkan |
@@ -143,6 +156,7 @@ diganti saat tombolnya diklik, jadi nominalnya selalu sisa tagihan terbaru.
 | Diskon | Saat benar-benar dibutuhkan; bisa sebagai `kind` baru di `invoice_items`. |
 | Tarif per kamar untuk mingguan/tahunan (`room_rates`) | Jika admin sering menyewakan non-bulanan dengan harga tetap. |
 | Akun login penyewa | Bersama modul autentikasi. |
+| Pengeluaran selain perbaikan (gaji, listrik umum) | Jika pemilik ingin laporan laba lengkap; buat tabel `expenses`. |
 
 ## Catatan implementasi Laravel
 

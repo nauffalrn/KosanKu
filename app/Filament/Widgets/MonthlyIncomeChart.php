@@ -3,13 +3,15 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Payment;
+use App\Support\CashFlow;
 use Carbon\CarbonImmutable;
+use Filament\Support\Facades\FilamentColor;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Collection;
 
 /**
- * Pemasukan (jumlah pembayaran) per bulan: 6 bulan terakhir, atau satu tahun penuh.
+ * Pemasukan (pembayaran) dan pengeluaran (biaya perbaikan) per bulan: 6 bulan terakhir, atau satu tahun penuh.
  */
 class MonthlyIncomeChart extends ChartWidget
 {
@@ -21,7 +23,7 @@ class MonthlyIncomeChart extends ChartWidget
 
     protected static ?int $sort = 3;
 
-    protected ?string $heading = 'Income per month';
+    protected ?string $heading = 'Income and repair expenses per month';
 
     protected ?string $maxHeight = '260px';
 
@@ -63,36 +65,46 @@ class MonthlyIncomeChart extends ChartWidget
     {
         $months = $this->months();
 
-        // Satu query agregat per bulan (date_trunc khas PostgreSQL).
-        $totals = Payment::query()
-            ->toBase()
-            ->selectRaw("to_char(date_trunc('month', paid_at), 'YYYY-MM') as month, sum(amount) as total")
-            ->where('paid_at', '>=', $months->first())
-            ->where('paid_at', '<', $months->last()->addMonth())
-            ->groupBy('month')
-            ->pluck('total', 'month');
+        $range = [$months->first(), $months->last()->addMonth()];
 
         return [
-            'datasets' => [[
-                'label' => 'Income',
-                'data' => $months->map(fn (CarbonImmutable $month): int => (int) ($totals[$month->format('Y-m')] ?? 0))->all(),
-                'borderRadius' => 4,
-                'maxBarThickness' => 40,
-            ]],
+            'datasets' => [
+                $this->dataset('Income', CashFlow::income(...$range), $months, FilamentColor::getColor('primary')[600]),
+                $this->dataset('Repair expenses', CashFlow::expenses(...$range), $months, FilamentColor::getColor('warning')[400]),
+            ],
             'labels' => $months->map(fn (CarbonImmutable $month): string => $month->format('M Y'))->all(),
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $totals
+     * @param  Collection<int, CarbonImmutable>  $months
+     * @return array<string, mixed>
+     */
+    private function dataset(string $label, array $totals, Collection $months, string $color): array
+    {
+        return [
+            'label' => $label,
+            'data' => $months->map(fn (CarbonImmutable $month): int => $totals[$month->format('Y-m')] ?? 0)->all(),
+            'backgroundColor' => $color,
+            'borderColor' => $color,
+            'borderRadius' => 4,
+            'maxBarThickness' => 40,
         ];
     }
 
     protected function getOptions(): RawJs
     {
-        // Satu seri saja, jadi legend tidak perlu. Angka sumbu dan tooltip diformat rupiah.
+        // Tooltip menampilkan kedua seri sekaligus beserta selisihnya, dalam format rupiah.
         return RawJs::make(<<<'JS'
             {
+                interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { display: false },
+                    legend: { position: 'bottom', labels: { boxWidth: 12, boxHeight: 12 } },
                     tooltip: {
                         callbacks: {
-                            label: (context) => 'Rp ' + context.parsed.y.toLocaleString('id-ID'),
+                            label: (context) => context.dataset.label + ': Rp ' + context.parsed.y.toLocaleString('id-ID'),
+                            footer: (items) => 'Net: Rp ' + (items[0].parsed.y - (items[1]?.parsed.y ?? 0)).toLocaleString('id-ID'),
                         },
                     },
                 },

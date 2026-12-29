@@ -11,6 +11,7 @@ enum InvoiceItemKind: string implements HasLabel
     case Electricity = 'electricity';
     case Water = 'water';
     case Penalty = 'penalty';
+    case Repair = 'repair';
     case Other = 'other';
 
     public function getLabel(): string
@@ -21,6 +22,7 @@ enum InvoiceItemKind: string implements HasLabel
             self::Electricity => 'Electricity',
             self::Water => 'Water',
             self::Penalty => 'Penalty',
+            self::Repair => 'Repair',
             self::Other => 'Other',
         };
     }

@@ -1,7 +1,7 @@
 # Biliku
 
 Aplikasi manajemen kos untuk pemilik kos: kamar, penyewa, kontrak sewa,
-tagihan, dan pembayaran. Antarmukanya berupa panel admin berbasis web.
+tagihan, pembayaran, dan keluhan. Antarmukanya berupa panel admin berbasis web.
 
 ---
 
@@ -123,6 +123,21 @@ php artisan test
 
 ---
 
+## Biaya keluhan
+
+Saat menyelesaikan keluhan, admin mengisi biaya perbaikan (0 jika tidak ada) dan siapa
+yang menanggungnya:
+
+- **Owner**: dicatat sebagai pengeluaran.
+- **Tenant**: dicatat sebagai pengeluaran dan ditambahkan ke tagihan penyewa yang belum
+  dibayar. Jika tidak ada, biaya masuk ke tagihan berikutnya. Saat penyewa membayar, uangnya
+  tercatat sebagai pemasukan, jadi hasil akhirnya nol bagi pemilik.
+
+Dasbor menampilkan pemasukan, pengeluaran perbaikan, dan pemasukan bersih (selisihnya).
+Pengembalian deposit belum dihitung sebagai pengeluaran.
+
+---
+
 ## Tagihan otomatis
 
 Perintah `php artisan invoices:generate` membuat tagihan untuk setiap kontrak
@@ -180,5 +195,5 @@ Aturan tagihan:
 - [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
 - [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
-- [x] Keluhan penyewa (dicatat admin, status Baru → Dikerjakan → Selesai)
+- [x] Keluhan penyewa beserta biaya perbaikannya
 - [ ] Public API dan webhook, lihat [`docs/roadmap.md`](docs/roadmap.md)

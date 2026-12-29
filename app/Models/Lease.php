@@ -68,6 +68,17 @@ class Lease extends Model
         return $this->hasMany(Invoice::class);
     }
 
+    /** @return HasMany<TicketCost, $this> Biaya perbaikan yang ditanggung penyewa di kontrak ini. */
+    public function repairCosts(): HasMany
+    {
+        return $this->hasMany(TicketCost::class);
+    }
+
+    public function unbilledRepairCost(): int
+    {
+        return (int) $this->repairCosts()->unbilled()->sum('amount');
+    }
+
     public function billingCycleLabel(): string
     {
         return $this->billing_unit->cycleLabel($this->billing_interval);

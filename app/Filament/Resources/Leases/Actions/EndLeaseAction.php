@@ -40,7 +40,7 @@ class EndLeaseAction extends Action
             ->schema([
                 Rupiah::input('deposit_refunded_amount')
                     ->label('Refunded deposit')
-                    ->helperText(fn (Lease $record): string => 'Original deposit: '.Money::rupiah($record->deposit_amount).'. Reduce it if you deduct for damage.')
+                    ->helperText(self::refundHint(...))
                     ->required()
                     ->minValue(0)
                     ->maxValue(fn (Lease $record): int => $record->deposit_amount),
@@ -55,5 +55,16 @@ class EndLeaseAction extends Action
 
                 Notification::make()->success()->title('Lease ended')->send();
             });
+    }
+
+    private static function refundHint(Lease $record): string
+    {
+        $hint = 'Original deposit: '.Money::rupiah($record->deposit_amount).'. Reduce it if you deduct for damage.';
+        $unbilled = $record->unbilledRepairCost();
+
+        // Kontrak yang berakhir tidak punya tagihan berikutnya, jadi deposit kesempatan terakhir.
+        return $unbilled > 0
+            ? $hint.' Repair costs of '.Money::rupiah($unbilled).' have not been invoiced to this tenant yet.'
+            : $hint;
     }
 }

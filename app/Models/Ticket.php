@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -66,6 +67,18 @@ class Ticket extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return HasMany<TicketCost, $this> */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(TicketCost::class)->oldest();
+    }
+
+    /** Kontrak aktif pelapor di kamar ini, atau null jika biaya tidak bisa dibebankan ke siapa pun. */
+    public function reporterLease(): ?Lease
+    {
+        return $this->tenant?->activeLeases()->where('room_id', $this->room_id)->first();
     }
 
     /**

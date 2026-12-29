@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LeaseStatus;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -44,5 +45,11 @@ class Tenant extends Model
     public function leases(): HasMany
     {
         return $this->hasMany(Lease::class);
+    }
+
+    /** @return HasMany<Lease, $this> */
+    public function activeLeases(): HasMany
+    {
+        return $this->leases()->where('status', LeaseStatus::Active);
     }
 }

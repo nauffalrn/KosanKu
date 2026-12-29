@@ -13,10 +13,12 @@ use Illuminate\Support\Facades\DB;
 /**
  * Membuat tagihan untuk periode berikutnya dari sebuah kontrak.
  * Isinya sewa, biaya tambahan dari pengaturan kos (sampah, wifi, dll.),
- * dan deposit pada tagihan pertama. Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
+ * biaya perbaikan yang ditanggung penyewa, dan deposit pada tagihan pertama. Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
  */
 class GenerateNextInvoice
 {
+    public function __construct(private readonly BillRepairCosts $billRepairCosts) {}
+
     /**
      * @throws InvoiceException
      */
@@ -49,6 +51,7 @@ class GenerateNextInvoice
             ]);
 
             $this->addExtraFees($invoice, $lease);
+            $this->billRepairCosts->onInvoice($invoice);
 
             if ($isFirstInvoice && $lease->deposit_amount > 0) {
                 $invoice->items()->create([

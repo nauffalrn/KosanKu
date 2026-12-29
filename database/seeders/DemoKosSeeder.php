@@ -6,7 +6,9 @@ use App\Actions\Invoices\RecordPayment;
 use App\Actions\Invoices\VoidInvoice;
 use App\Actions\Leases\CreateLease;
 use App\Actions\Leases\EndLease;
+use App\Actions\Tickets\ResolveTicket;
 use App\Enums\BillingUnit;
+use App\Enums\CostBearer;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\RoomStatus;
@@ -101,6 +103,25 @@ class DemoKosSeeder extends Seeder
         ['B04', 86, 'Sink tap is leaking', 'It is dripping faster, see the photo.', TicketPriority::Normal, null, 'keran.jpg'],
         ['A02', 88, 'Room light flickers', null, TicketPriority::Normal, null, 'lampu.jpg'],
         ['C06', 90, 'Lost gate key', 'Needs a duplicate gate key.', TicketPriority::High, null, null],
+    ];
+
+    /** Biaya perbaikan per judul keluhan. Yang tidak disebut selesai tanpa biaya. */
+    private const REPAIR_COSTS = [
+        'Bathroom light is out' => [35_000, CostBearer::Owner],
+        'Door lock is stuck' => [175_000, CostBearer::Owner],
+        'Sink drain is clogged' => [80_000, CostBearer::Tenant],
+        'AC is leaking' => [150_000, CostBearer::Owner],
+        'Wifi keeps dropping' => [320_000, CostBearer::Owner],
+        'Water tap is leaking' => [45_000, CostBearer::Owner],
+        'Loose power socket' => [40_000, CostBearer::Owner],
+        'Roof leaks when it rains' => [450_000, CostBearer::Owner],
+        'Shower has no hot water' => [225_000, CostBearer::Owner],
+        'Window does not lock' => [60_000, CostBearer::Owner],
+        'Ants in the room' => [75_000, CostBearer::Owner],
+        'Toilet keeps running' => [55_000, CostBearer::Owner],
+        'AC remote is broken' => [90_000, CostBearer::Tenant],
+        'Floor B corridor light is out' => [70_000, CostBearer::Owner],
+        'Low water pressure in the morning' => [250_000, CostBearer::Owner],
     ];
 
     /** @var array<string, list<Closure>> Kejadian per tanggal (Y-m-d). */
@@ -260,7 +281,7 @@ class DemoKosSeeder extends Seeder
 
                 if ($resolution !== null) {
                     $this->on($reportedOn->addDay(), fn () => $ticket->start());
-                    $this->on($reportedOn->addDays(fake()->numberBetween(2, 5)), fn () => $ticket->resolve($resolution));
+                    $this->on($reportedOn->addDays(fake()->numberBetween(2, 5)), fn () => app(ResolveTicket::class)->handle($ticket, $resolution, ...self::REPAIR_COSTS[$title] ?? []));
                 } elseif ($priority === TicketPriority::High) {
                     $this->on($reportedOn->addDay(), fn () => $ticket->start());
                 }

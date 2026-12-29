@@ -4,6 +4,8 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\Invoices\GenerateNextInvoice;
 use App\Actions\Invoices\RecordPayment;
+use App\Actions\Tickets\ResolveTicket;
+use App\Enums\CostBearer;
 use App\Enums\PaymentMethod;
 use App\Enums\RoomStatus;
 use App\Filament\Widgets\KosOverview;
@@ -12,6 +14,7 @@ use App\Filament\Widgets\UpcomingInvoices;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\Room;
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -58,6 +61,39 @@ class DashboardTest extends TestCase
             ->assertSee('Rp 1.000.000')   // lewat jatuh tempo
             ->assertSee('Rp 500.000')     // pemasukan bulan ini
             ->assertSee('1 to collect');
+    }
+
+    public function test_repair_costs_reduce_net_income(): void
+    {
+        $invoice = $this->invoiceFor('2027-03-01', rent: 1_500_000);
+        app(RecordPayment::class)->handle($invoice, 1_500_000, PaymentMethod::Cash, now());
+        $ticket = Ticket::factory()->create();
+        app(ResolveTicket::class)->handle($ticket, 'Diganti', 275_000);
+
+        Livewire::test(KosOverview::class)
+            ->assertSee('Rp 1.500.000')
+            ->assertSee('Rp 275.000')
+            ->assertSee('Rp 1.225.000');
+
+        $data = (new \ReflectionMethod(MonthlyIncomeChart::class, 'getData'))
+            ->invoke(Livewire::test(MonthlyIncomeChart::class)->instance());
+
+        $this->assertSame('Repair expenses', $data['datasets'][1]['label']);
+        $this->assertSame([0, 0, 0, 0, 0, 275_000], $data['datasets'][1]['data']);
+    }
+
+    public function test_repair_charged_to_the_tenant_comes_back_as_income(): void
+    {
+        $invoice = $this->invoiceFor('2027-03-01', rent: 1_500_000);
+        $ticket = Ticket::factory()->create(['room_id' => $invoice->lease->room_id, 'tenant_id' => $invoice->lease->tenant_id]);
+        app(ResolveTicket::class)->handle($ticket, 'Diganti', 100_000, CostBearer::Tenant);
+        app(RecordPayment::class)->handle($invoice, 1_600_000, PaymentMethod::Cash, now());
+
+        // Pemasukan 1.600.000 - pengeluaran 100.000: pemilik tidak untung dan tidak rugi dari perbaikan.
+        Livewire::test(KosOverview::class)
+            ->assertSee('Rp 1.600.000')
+            ->assertSee('Rp 100.000')
+            ->assertSee('Rp 1.500.000');
     }
 
     public function test_upcoming_invoices_lists_overdue_and_soon_due_only(): void
