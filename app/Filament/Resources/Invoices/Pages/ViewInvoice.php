@@ -7,6 +7,7 @@ use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
 use App\Filament\Resources\Invoices\Actions\DownloadInvoiceAction;
 use App\Filament\Resources\Invoices\Actions\RecordPaymentAction;
+use App\Filament\Resources\Invoices\Actions\SendInvoiceAction;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Invoice;
 use Filament\Actions\Action;
@@ -23,6 +24,7 @@ class ViewInvoice extends ViewRecord
     {
         return [
             RecordPaymentAction::make(),
+            SendInvoiceAction::make(),
             DownloadInvoiceAction::make(),
             EditAction::make()->label('Edit items'),
             Action::make('void')

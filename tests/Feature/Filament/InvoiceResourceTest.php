@@ -15,6 +15,7 @@ use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Leases\Pages\ViewLease;
 use App\Models\Invoice;
 use App\Models\Lease;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Money;
 use App\Support\PrivateFile;
@@ -165,6 +166,43 @@ class InvoiceResourceTest extends TestCase
 
         $this->travel(1)->days();
         $this->view('pdf.invoice', ['invoice' => $invoice, 'font' => 'Helvetica'])->assertSee('Overdue')->assertSee('Was due on');
+    }
+
+    public function test_whatsapp_link_opens_the_tenant_chat_with_the_message_filled_in(): void
+    {
+        $invoice = $this->createInvoice();
+        $invoice->lease->tenant->update(['full_name' => 'Budi & Ani', 'phone' => '081234567890']);
+        Setting::current()->update(['invoice_message' => "Hi {tenant}, room {room}\n{period}: {amount} by {due_date}"]);
+        app(RecordPayment::class)->handle($invoice, 100_000, PaymentMethod::Cash, now());
+
+        $message = "Hi Budi & Ani, room {$invoice->lease->room->number}\n{$invoice->period()->label()}: "
+            .Money::rupiah($invoice->outstandingAmount())." by {$invoice->due_date->format('j F Y')}";
+
+        $this->get("/admin/invoices/{$invoice->id}/whatsapp")
+            ->assertRedirect('https://wa.me/6281234567890?text='.rawurlencode($message));
+    }
+
+    public function test_whatsapp_is_only_offered_while_money_is_owed(): void
+    {
+        $invoice = $this->createInvoice();
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->assertActionVisible('sendWhatsApp')
+            ->assertSeeHtml('x-on:click.capture="window.open(')
+            ->callAction('sendWhatsApp')
+            ->assertFileDownloaded();
+
+        app(RecordPayment::class)->handle($invoice, $invoice->outstandingAmount(), PaymentMethod::Cash, now());
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])->assertActionHidden('sendWhatsApp');
+        $this->get("/admin/invoices/{$invoice->id}/whatsapp")->assertNotFound();
+    }
+
+    public function test_guest_cannot_open_the_whatsapp_link(): void
+    {
+        $invoice = $this->createInvoice();
+        auth()->logout();
+
+        $this->get("/admin/invoices/{$invoice->id}/whatsapp")->assertRedirect('/admin/login');
     }
 
     public function test_void_invoice_cannot_be_downloaded(): void

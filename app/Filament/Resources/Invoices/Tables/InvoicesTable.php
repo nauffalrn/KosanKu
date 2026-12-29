@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Invoices\Tables;
 
 use App\Filament\Resources\Invoices\Actions\DownloadInvoiceAction;
+use App\Filament\Resources\Invoices\Actions\SendInvoiceAction;
 use App\Filament\Support\Rupiah;
 use App\Models\Invoice;
 use Filament\Actions\ViewAction;
@@ -51,6 +52,7 @@ class InvoicesTable
                     ->badge(),
             ])
             ->recordActions([
+                SendInvoiceAction::make()->label('WhatsApp'),
                 DownloadInvoiceAction::make()->label('PDF'),
                 ViewAction::make(),
             ]);

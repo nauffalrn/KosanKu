@@ -131,6 +131,11 @@ Disimpan sebagai JSON, bukan tabel sendiri, karena daftarnya pendek, selalu diba
 dan tidak direferensikan tabel lain. Jika nanti ada biaya khusus per kontrak, pindahkan
 ke tabel `fees`.
 
+### 11. Template pesan tagihan (`settings.invoice_message`)
+
+Teks WhatsApp untuk menagih. `{tenant}`, `{room}`, `{period}`, `{amount}`, dan `{due_date}`
+diganti saat tombolnya diklik, jadi nominalnya selalu sisa tagihan terbaru.
+
 ## Yang sengaja belum dibuat (YAGNI)
 
 | Fitur | Kapan ditambahkan |

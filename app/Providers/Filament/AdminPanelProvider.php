@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\OpenInvoiceWhatsAppController;
 use Filament\Actions\Action;
 use Filament\Auth\Http\Controllers\LogoutController;
 use Filament\Facades\Filament;
@@ -18,6 +19,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Component;
 
@@ -75,6 +77,8 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->authenticatedRoutes(fn () => Route::get('/invoices/{invoice}/whatsapp', OpenInvoiceWhatsAppController::class)
+                ->name('invoices.whatsapp'))
             ->authMiddleware([
                 Authenticate::class,
             ]);

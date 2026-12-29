@@ -151,7 +151,10 @@ Aturan tagihan:
   lewat "Edit items" selama tagihan belum dibayar.
 - Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Settings.
 - Foto bukti transfer bisa dilampirkan saat mencatat pembayaran.
-- Surat tagihan (PDF) bisa diunduh dari halaman atau tabel tagihan. Tagihan batal tidak bisa diunduh.
+- Tombol "Send via WhatsApp" mengunduh PDF tagihan dan membuka chat penyewa dengan
+  pesan yang sudah terisi. Admin melampirkan PDF lalu menekan kirim, karena tautan
+  `wa.me` tidak bisa membawa file. Template pesannya diatur di Settings.
+- Surat tagihan (PDF) juga bisa diunduh sendiri. Tagihan batal tidak bisa diunduh.
 
 ---
 

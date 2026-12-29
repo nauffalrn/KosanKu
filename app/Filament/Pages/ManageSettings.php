@@ -2,12 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\Invoices\ComposeInvoiceMessage;
 use App\Filament\Support\Rupiah;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -80,6 +82,16 @@ class ManageSettings extends Page
                             ->addActionLabel('Add fee')
                             ->reorderable(false)
                             ->helperText('For leases that are not billed monthly, the amount follows the cycle length. Example: Rp 25.000 per month becomes Rp 75.000 on a 3-month invoice.'),
+                    ]),
+                Section::make('Invoice message')
+                    ->description('Filled in automatically when you send an invoice via WhatsApp. You can still edit it in the chat.')
+                    ->schema([
+                        Textarea::make('invoice_message')
+                            ->label('Message template')
+                            ->helperText('These words are replaced with the invoice details: '.implode(', ', ComposeInvoiceMessage::PLACEHOLDERS).'. You can also add your bank account here.')
+                            ->rows(9)
+                            ->maxLength(1_000)
+                            ->required(),
                     ]),
                 Section::make('New lease defaults')
                     ->description('Only used when creating a new lease. Existing leases do not change.')
