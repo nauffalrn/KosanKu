@@ -16,15 +16,6 @@ tagihan, dan pembayaran. Antarmukanya berupa panel admin berbasis web.
 | Test | PHPUnit + Livewire testing | Test memakai PostgreSQL asli, bukan SQLite, supaya constraint database ikut teruji. |
 | Format kode | Laravel Pint | Gaya kode konsisten tanpa perlu diatur manual. |
 
-### Kenapa pindah dari Go?
-
-Versi awal project ini memakai Go dengan REST API buatan sendiri. Untuk app
-yang isinya sebagian besar CRUD dan panel admin, Go terlalu banyak boilerplate:
-setiap fitur butuh SQL manual, DTO, handler, dan frontend terpisah. Laravel +
-Filament memberi semua itu langsung (KISS), sehingga fokus bisa ke logika
-bisnis kos. Desain model data dari versi Go tetap dipakai sepenuhnya, lihat
-[`docs/data-model.md`](docs/data-model.md).
-
 ---
 
 ## Struktur folder penting
