@@ -7,7 +7,7 @@ tagihan, pembayaran, dan keluhan. Hanya pemilik kos (admin) yang perlu login:
 |---|---|---|
 | `/admin` | Pemilik kos | Mengelola semua data. |
 | `/complaints` | Penyewa | Form keluhan, dibuka dari QR di area kos. Tanpa login. |
-| `/` | Calon penyewa | Daftar kamar kosong dan tombol tanya lewat WhatsApp. Tanpa login. |
+| `/` | Calon penyewa | Kamar kosong (foto, harga, fasilitas), alamat, aturan kos, dan tombol tanya lewat WhatsApp. Tanpa login. |
 
 ---
 
@@ -129,6 +129,18 @@ php artisan test
 
 ---
 
+## Halaman calon penyewa
+
+Isinya diatur dari panel admin:
+
+- **Rooms**: foto dan fasilitas tiap kamar. Foto pertama menjadi sampul, dan foto hanya bisa
+  dibuka publik selama kamarnya kosong.
+- **Settings, bagian Public page**: nomor WhatsApp, alamat, fasilitas bersama, dan aturan kos.
+  Bagian yang kosong tidak ditampilkan. Peta mencari lokasi dari teks alamat, jadi tulis
+  alamat selengkap mungkin.
+
+Halaman ini tidak menautkan `/admin`; pemilik kos membuka alamat itu langsung.
+
 ## Keluhan lewat QR
 
 1. Di menu Complaints, klik "Print QR poster", cetak, lalu tempel di area kos.
@@ -197,7 +209,7 @@ Aturan tagihan:
 |---|---|
 | `php artisan test` | Jalankan semua test |
 | `vendor/bin/pint` | Rapikan format kode |
-| `php artisan filament:assets` | Terbitkan ulang CSS setelah mengubah file di `resources/css` |
+| `php artisan filament:assets` | Terbitkan ulang CSS dan JavaScript setelah mengubah file di `resources/css` atau `resources/js` |
 | `php artisan migrate` | Jalankan migration baru |
 | `php artisan migrate:fresh --seed` | Reset database development dan isi data contoh |
 | `php artisan invoices:generate` | Buat tagihan untuk periode yang akan datang |

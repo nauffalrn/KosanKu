@@ -5,8 +5,9 @@ namespace App\Support;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * File unggahan yang sensitif (foto keluhan, bukti transfer). Disimpan di disk privat
- * dan hanya bisa dibuka lewat URL bertanda tangan yang kedaluwarsa.
+ * File unggahan (foto keluhan, bukti transfer, foto kamar). Disimpan di disk privat dan
+ * dibuka lewat URL bertanda tangan yang kedaluwarsa. Pengecualian: foto kamar kosong
+ * tampil di halaman publik lewat ShowRoomPhotoController.
  */
 final class PrivateFile
 {

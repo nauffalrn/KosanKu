@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Exceptions\TicketException;
+use App\Models\Concerns\DeletesRemovedFiles;
 use App\Support\PrivateFile;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,7 +16,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Keluhan penyewa. Perpindahan status hanya lewat method di bawah
@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Storage;
 class Ticket extends Model
 {
     /** @use HasFactory<TicketFactory> */
-    use HasFactory, HasUuids;
+    use DeletesRemovedFiles, HasFactory, HasUuids;
 
     public const ATTACHMENT_DIRECTORY = 'ticket-attachments';
 
@@ -47,14 +47,9 @@ class Ticket extends Model
         ];
     }
 
-    /** File yang dilepas dari keluhan ikut dihapus dari disk supaya tidak menumpuk. */
-    protected static function booted(): void
+    protected static function fileListColumn(): string
     {
-        static::updated(function (Ticket $ticket): void {
-            $removed = array_diff($ticket->getOriginal('attachments') ?? [], $ticket->attachments ?? []);
-
-            Storage::disk(PrivateFile::DISK)->delete(array_values($removed));
-        });
+        return 'attachments';
     }
 
     /** @return BelongsTo<Room, $this> */

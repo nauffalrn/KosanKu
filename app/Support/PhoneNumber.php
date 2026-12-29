@@ -21,4 +21,12 @@ final class PhoneNumber
     {
         return preg_replace(['/\D/', '/^0/'], ['', '62'], $phone);
     }
+
+    /** Untuk dibaca manusia, contoh +6281234567890 menjadi 0812-3456-7890. */
+    public static function readable(string $phone): string
+    {
+        $local = preg_replace('/^62/', '0', self::international($phone));
+
+        return implode('-', str_split($local, 4));
+    }
 }

@@ -40,8 +40,14 @@ class DemoKosSeeder extends Seeder
 
     private const ATTACHMENT_DIRECTORY = Ticket::ATTACHMENT_DIRECTORY.'/demo';
 
-    /** Harga per bulan tiap lantai; setiap lantai punya 8 kamar. */
-    private const FLOORS = ['A' => 1_500_000, 'B' => 1_200_000, 'C' => 900_000];
+    private const PHOTO_DIRECTORY = Room::PHOTO_DIRECTORY.'/demo';
+
+    /** Harga per bulan, fasilitas, dan foto tiap lantai; setiap lantai punya 8 kamar. */
+    private const FLOORS = [
+        'A' => [1_500_000, ['AC', 'Private bathroom', 'Bed', 'Wardrobe', 'Desk'], ['room-a.jpg', 'bathroom.jpg', 'room-a-desk.jpg', 'room-a-bed.jpg']],
+        'B' => [1_200_000, ['Fan', 'Private bathroom', 'Bed', 'Desk'], ['room-b.jpg', 'bathroom.jpg']],
+        'C' => [900_000, ['Fan', 'Shared bathroom', 'Bed'], ['room-c.jpg']],
+    ];
 
     /**
      * [kamar, masuk hari ke-, keluar hari ke- (null = masih tinggal), siklus, interval].
@@ -137,10 +143,17 @@ class DemoKosSeeder extends Seeder
         $firstDay = $today->subMonthsNoOverflow(self::MONTHS);
 
         Storage::disk(PrivateFile::DISK)->deleteDirectory(self::ATTACHMENT_DIRECTORY);
-        Setting::current()->update(['whatsapp_number' => '080012345678', 'extra_fees' => [
-            ['name' => 'Waste collection', 'monthly_amount' => 25_000],
-            ['name' => 'Wifi', 'monthly_amount' => 50_000],
-        ]]);
+        Storage::disk(PrivateFile::DISK)->deleteDirectory(self::PHOTO_DIRECTORY);
+        Setting::current()->update([
+            'whatsapp_number' => '080012345678',
+            'address' => 'Jl. Contoh No. 12, Bandung',
+            'facilities' => ['Wifi', 'Motorcycle parking', 'Shared kitchen', 'Laundry area', 'CCTV'],
+            'house_rules' => ['Guests leave by 10 PM', 'No smoking inside the rooms', 'No pets', 'Keep quiet after 10 PM'],
+            'extra_fees' => [
+                ['name' => 'Waste collection', 'monthly_amount' => 25_000],
+                ['name' => 'Wifi', 'monthly_amount' => 50_000],
+            ],
+        ]);
 
         try {
             Carbon::setTestNow($firstDay);
@@ -174,9 +187,14 @@ class DemoKosSeeder extends Seeder
 
     private function createRooms(): void
     {
-        foreach (self::FLOORS as $floor => $price) {
+        foreach (self::FLOORS as $floor => [$price, $facilities, $photos]) {
             foreach (range(1, 8) as $number) {
-                Room::factory()->create(['number' => "{$floor}0{$number}", 'monthly_price' => $price]);
+                Room::factory()->create([
+                    'number' => "{$floor}0{$number}",
+                    'monthly_price' => $price,
+                    'facilities' => $facilities,
+                    'photos' => array_map(fn (string $photo): string => $this->storeMedia(self::PHOTO_DIRECTORY."/{$floor}0{$number}-{$photo}", $photo), $photos),
+                ]);
             }
         }
 
@@ -276,7 +294,7 @@ class DemoKosSeeder extends Seeder
                     'title' => $title,
                     'description' => $description,
                     'priority' => $priority,
-                    'attachments' => $media ? [$this->storeAttachment($index, $media)] : [],
+                    'attachments' => $media ? [$this->storeMedia(self::ATTACHMENT_DIRECTORY."/{$index}-{$media}", $media)] : [],
                 ]);
 
                 if ($resolution !== null) {
@@ -289,10 +307,9 @@ class DemoKosSeeder extends Seeder
         }
     }
 
-    /** Tiap keluhan punya salinan file sendiri, karena menghapus bukti juga menghapus filenya. */
-    private function storeAttachment(int $index, string $media): string
+    /** Tiap data punya salinan file sendiri, karena melepas file dari datanya juga menghapus filenya. */
+    private function storeMedia(string $path, string $media): string
     {
-        $path = self::ATTACHMENT_DIRECTORY."/{$index}-{$media}";
         Storage::disk(PrivateFile::DISK)->put($path, file_get_contents(__DIR__."/media/{$media}"));
 
         return $path;

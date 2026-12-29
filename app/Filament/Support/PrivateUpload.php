@@ -8,7 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Number;
 
 /**
- * Kolom unggah foto yang sensitif, dipakai keluhan dan pembayaran (DRY).
+ * Kolom unggah foto ke disk privat, dipakai keluhan, pembayaran, dan kamar (DRY).
  */
 final class PrivateUpload
 {

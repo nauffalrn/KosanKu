@@ -22,7 +22,7 @@ settings (satu baris)
 
 | Tabel | Isi | Catatan penting |
 |---|---|---|
-| `rooms` | Kamar | Nomor kamar unik. |
+| `rooms` | Kamar | Nomor kamar unik. Foto dan fasilitasnya tampil di halaman publik. |
 | `tenants` | Penyewa | No. HP unik. KTP opsional dan sensitif. |
 | `leases` | Kontrak sewa kamar–penyewa | Siklus tagihan fleksibel, harga di-snapshot, maks. 1 kontrak aktif per kamar. |
 | `invoices` | Tagihan per periode | Maks. 1 tagihan per kontrak per periode. |
@@ -149,6 +149,15 @@ Setiap biaya dihitung sebagai pengeluaran, termasuk yang ditanggung penyewa: pem
 membayar tukang dulu, lalu uangnya kembali lewat tagihan. `invoice_id` mencatat di tagihan
 mana biaya ditagihkan, sehingga tidak pernah ditagih dua kali. Jika tagihannya dibatalkan,
 kolom itu dikosongkan dan biayanya ikut tagihan berikutnya.
+
+### 13. Informasi untuk calon penyewa
+
+`rooms.photos` dan `rooms.facilities` berbeda tiap kamar; `settings.address`, `facilities`, dan
+`house_rules` berlaku untuk seluruh kos. Semua daftar disimpan sebagai JSON karena hanya
+ditampilkan utuh. Jika nanti kamar perlu dicari berdasarkan fasilitas, pindahkan ke tabel sendiri.
+
+Foto kamar tetap di disk privat dan disajikan `ShowRoomPhotoController` hanya selama kamarnya
+kosong. Setelah terisi, kamar itu ruang pribadi penyewa.
 
 ## Yang sengaja belum dibuat (YAGNI)
 

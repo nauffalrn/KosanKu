@@ -34,6 +34,25 @@ class ManageSettingsTest extends TestCase
         $this->assertFalse($settings->default_water_included);
     }
 
+    public function test_admin_can_fill_the_public_page_details(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm([
+                'address' => 'Jl. Contoh No. 12',
+                'facilities' => ['Wifi', 'Parking'],
+                'house_rules' => [['rule' => 'No pets'], ['rule' => 'Guests leave by 10 PM']],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = Setting::current();
+        $this->assertSame('Jl. Contoh No. 12', $settings->address);
+        $this->assertSame(['Wifi', 'Parking'], $settings->facilities);
+        $this->assertSame(['No pets', 'Guests leave by 10 PM'], $settings->house_rules);
+    }
+
     public function test_admin_can_add_custom_fees(): void
     {
         $this->actingAs(User::factory()->create());

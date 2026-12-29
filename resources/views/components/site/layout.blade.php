@@ -31,7 +31,6 @@
     <footer class="site-footer">
         <div class="wrap">
             <span>{{ config('app.name') }}</span>
-            <a href="{{ url('/admin') }}">Owner sign in</a>
         </div>
     </footer>
 </body>

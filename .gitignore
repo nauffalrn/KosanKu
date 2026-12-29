@@ -17,6 +17,7 @@
 /public/css/filament
 /public/fonts/app
 /public/fonts/filament
+/public/js/app
 /public/js/filament
 /public/storage
 /storage/*.key

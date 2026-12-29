@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -52,10 +53,33 @@ class ManageSettings extends Page
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Contact')
+                Section::make('Public page')
+                    ->description('What people see when they look for a vacant room. Anything left empty is hidden. Photos and facilities of a room are set on the room itself.')
                     ->schema([
                         TenantForm::phoneInput('whatsapp_number', 'Your WhatsApp number')
                             ->helperText('People who ask about a vacant room on the public page contact this number. Leave it empty to hide the button.'),
+                        TextInput::make('address')
+                            ->label('Address')
+                            ->placeholder('Street, number, district, city')
+                            ->helperText('Shown with a link to Google Maps.')
+                            ->maxLength(255),
+                        TagsInput::make('facilities')
+                            ->label('Shared facilities')
+                            ->placeholder('Add a facility')
+                            ->helperText('Type a facility and press Enter, or pick a suggestion.')
+                            ->suggestions(['Wifi', 'Parking', 'Shared kitchen', 'Laundry area', 'CCTV', 'Drinking water'])
+                            ->nestedRecursiveRules(['max:50']),
+                        Repeater::make('house_rules')
+                            ->label('House rules')
+                            ->simple(
+                                TextInput::make('rule')
+                                    ->label('Rule')
+                                    ->placeholder('Example: Guests leave by 10 PM')
+                                    ->maxLength(150)
+                                    ->required(),
+                            )
+                            ->defaultItems(0)
+                            ->addActionLabel('Add rule'),
                     ]),
                 Section::make('Payments')
                     ->schema([
