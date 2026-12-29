@@ -69,7 +69,7 @@ docs/data-model.md         # Penjelasan model data dan keputusan desain
 
 ### Prasyarat
 
-- PHP 8.3+ dengan ekstensi `pdo_pgsql`, `intl`, dan `zip`
+- PHP 8.3+ dengan ekstensi `pdo_pgsql`, `intl`, `zip`, dan `gd` (dengan WebP)
 - Composer 2
 - Docker Desktop (untuk PostgreSQL)
 

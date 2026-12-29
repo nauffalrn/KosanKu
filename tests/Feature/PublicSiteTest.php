@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Support\PrivateFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -99,6 +100,37 @@ class PublicSiteTest extends TestCase
         $room->update(['status' => RoomStatus::Occupied]);
 
         $this->get($room->photoUrls()[0])->assertNotFound();
+    }
+
+    public function test_page_loads_small_versions_of_the_photos(): void
+    {
+        $disk = Storage::fake(PrivateFile::DISK);
+        $disk->putFileAs('room-photos', UploadedFile::fake()->image('cover.jpg', 1600, 1200), 'cover.jpg');
+        $room = Room::factory()->create(['photos' => ['room-photos/cover.jpg']]);
+
+        $this->get('/')->assertSee($room->photoUrls()[0].'?thumb=1');
+        $this->get($room->photoUrls()[0].'?thumb=1')->assertOk()->assertHeader('Content-Type', 'image/webp');
+
+        $this->assertSame([800, 600], array_slice(getimagesize($disk->path('room-photos/thumbs/cover.jpg.webp')), 0, 2));
+
+        $room->update(['photos' => []]);
+        $this->assertSame([], $disk->allFiles());
+    }
+
+    public function test_photo_that_cannot_be_shrunk_is_served_as_is(): void
+    {
+        Storage::fake(PrivateFile::DISK)->put('room-photos/cover.jpg', 'not an image');
+        $room = Room::factory()->create(['photos' => ['room-photos/cover.jpg']]);
+
+        $this->get($room->photoUrls()[0].'?thumb=1')->assertOk()->assertStreamedContent('not an image');
+    }
+
+    public function test_photos_do_not_start_a_session(): void
+    {
+        Storage::fake(PrivateFile::DISK)->put('room-photos/cover.jpg', 'photo');
+        $room = Room::factory()->create(['photos' => ['room-photos/cover.jpg']]);
+
+        $this->assertSame([], $this->get($room->photoUrls()[0])->headers->getCookies());
     }
 
     public function test_photo_url_cannot_open_other_private_files(): void

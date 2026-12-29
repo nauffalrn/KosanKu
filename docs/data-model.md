@@ -157,7 +157,8 @@ kolom itu dikosongkan dan biayanya ikut tagihan berikutnya.
 ditampilkan utuh. Jika nanti kamar perlu dicari berdasarkan fasilitas, pindahkan ke tabel sendiri.
 
 Foto kamar tetap di disk privat dan disajikan `ShowRoomPhotoController` hanya selama kamarnya
-kosong. Setelah terisi, kamar itu ruang pribadi penyewa.
+kosong. Setelah terisi, kamar itu ruang pribadi penyewa. Versi kecilnya (`thumbs/`) dibuat saat
+pertama kali diminta dan tidak dicatat di database, karena selalu bisa dibuat ulang.
 
 ## Yang sengaja belum dibuat (YAGNI)
 

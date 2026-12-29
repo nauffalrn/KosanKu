@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Support\PrivateFile;
+use App\Support\Thumbnail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -23,11 +24,19 @@ trait DeletesRemovedFiles
         static::updated(function (self $model) use ($column): void {
             $removed = array_diff($model->getOriginal($column) ?? [], $model->getAttribute($column) ?? []);
 
-            Storage::disk(PrivateFile::DISK)->delete(array_values($removed));
+            self::deleteFiles($removed);
         });
 
         static::deleted(function (self $model) use ($column): void {
-            Storage::disk(PrivateFile::DISK)->delete(array_values($model->getAttribute($column) ?? []));
+            self::deleteFiles($model->getAttribute($column) ?? []);
         });
+    }
+
+    /** @param  array<int, string>  $paths */
+    private static function deleteFiles(array $paths): void
+    {
+        foreach ($paths as $path) {
+            Storage::disk(PrivateFile::DISK)->delete([$path, Thumbnail::pathFor($path)]);
+        }
     }
 }

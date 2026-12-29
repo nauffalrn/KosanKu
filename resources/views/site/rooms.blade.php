@@ -19,7 +19,7 @@
                                         {{-- Tiga foto tampil di kartu, sisanya dibuka lewat galeri. --}}
                                         @if ($loop->iteration <= 3)
                                             <a href="{{ $url }}">
-                                                <img src="{{ $url }}" alt="Room {{ $room->number }}, photo {{ $loop->iteration }} of {{ $loop->count }}" loading="lazy">
+                                                <img src="{{ $url }}?thumb=1" alt="Room {{ $room->number }}, photo {{ $loop->iteration }} of {{ $loop->count }}" loading="lazy">
                                                 @if ($loop->count > 1 && ($loop->iteration === 3 || $loop->last))
                                                     <span>See all {{ $loop->count }}</span>
                                                 @endif

@@ -49,7 +49,7 @@ if (viewer) {
         thumbs.replaceChildren(...urls.map((url, position) => {
             const button = Object.assign(document.createElement('button'), { type: 'button' });
             button.setAttribute('aria-label', `Show photo ${position + 1}`);
-            button.append(image(url, ''));
+            button.append(image(`${url}?thumb=1`, ''));
             button.addEventListener('click', () => show(position));
 
             return button;
