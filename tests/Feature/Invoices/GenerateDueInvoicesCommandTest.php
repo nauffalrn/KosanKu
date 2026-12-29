@@ -17,8 +17,8 @@ class GenerateDueInvoicesCommandTest extends TestCase
         $lease = Lease::factory()->create(['start_date' => '2026-12-12']);
         $ended = Lease::factory()->ended()->create(['start_date' => '2026-12-12']);
 
-        $this->artisan('invoices:generate')->expectsOutput('3 tagihan dibuat.')->assertSuccessful();
-        $this->artisan('invoices:generate')->expectsOutput('0 tagihan dibuat.')->assertSuccessful();
+        $this->artisan('invoices:generate')->expectsOutput('3 invoices created.')->assertSuccessful();
+        $this->artisan('invoices:generate')->expectsOutput('0 invoices created.')->assertSuccessful();
 
         $this->assertSame(3, $lease->invoices()->count());
         $this->assertSame(0, $ended->invoices()->count());
@@ -29,7 +29,7 @@ class GenerateDueInvoicesCommandTest extends TestCase
         $this->travelTo('2027-03-05');
         $lease = Lease::factory()->create(['start_date' => '2027-03-12']);
 
-        $this->artisan('invoices:generate', ['--days' => 7])->expectsOutput('1 tagihan dibuat.');
+        $this->artisan('invoices:generate', ['--days' => 7])->expectsOutput('1 invoices created.');
 
         $this->assertSame('2027-03-12', $lease->invoices()->sole()->period_start->toDateString());
     }

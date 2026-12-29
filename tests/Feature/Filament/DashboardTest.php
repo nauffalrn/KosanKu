@@ -53,11 +53,11 @@ class DashboardTest extends TestCase
 
         Livewire::test(KosOverview::class)
             ->assertSee('2 / 4')
-            ->assertSee('1 kosong, 1 perbaikan')
+            ->assertSee('1 vacant, 1 maintenance')
             ->assertSee('Rp 2.000.000')   // belum lunas: 1.000.000 + 1.000.000
             ->assertSee('Rp 1.000.000')   // lewat jatuh tempo
             ->assertSee('Rp 500.000')     // pemasukan bulan ini
-            ->assertSee('1 tagihan perlu ditagih');
+            ->assertSee('1 to collect');
     }
 
     public function test_upcoming_invoices_lists_overdue_and_soon_due_only(): void
@@ -82,7 +82,7 @@ class DashboardTest extends TestCase
         $data = (new \ReflectionMethod(MonthlyIncomeChart::class, 'getData'))
             ->invoke(Livewire::test(MonthlyIncomeChart::class)->assertOk()->instance());
 
-        $this->assertSame(['Okt 2026', 'Nov 2026', 'Des 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027'], $data['labels']);
+        $this->assertSame(['Oct 2026', 'Nov 2026', 'Dec 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027'], $data['labels']);
         $this->assertSame([0, 0, 0, 1_000_000, 0, 2_000_000], $data['datasets'][0]['data']);
     }
 
@@ -95,5 +95,19 @@ class DashboardTest extends TestCase
         ]);
 
         return app(GenerateNextInvoice::class)->handle($lease);
+    }
+
+    public function test_income_chart_can_show_a_full_year(): void
+    {
+        $invoice = $this->invoiceFor('2026-12-01', rent: 3_000_000);
+        app(RecordPayment::class)->handle($invoice, 1_000_000, PaymentMethod::Cash, now()->setDate(2026, 12, 31));
+        app(RecordPayment::class)->handle($invoice, 2_000_000, PaymentMethod::Cash, now());
+
+        $chart = Livewire::test(MonthlyIncomeChart::class)->assertSee('Last 6 months')->set('filter', '2026')->instance();
+        $data = (new \ReflectionMethod(MonthlyIncomeChart::class, 'getData'))->invoke($chart);
+
+        $this->assertCount(12, $data['labels']);
+        $this->assertSame('Jan 2026', $data['labels'][0]);
+        $this->assertSame([...array_fill(0, 11, 0), 1_000_000], $data['datasets'][0]['data']);
     }
 }

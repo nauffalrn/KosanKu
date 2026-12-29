@@ -19,7 +19,7 @@ class TicketForm
             ->columns(2)
             ->components([
                 Select::make('room_id')
-                    ->label('Kamar')
+                    ->label('Room')
                     ->relationship('room', 'number')
                     ->required()
                     ->live()
@@ -29,23 +29,23 @@ class TicketForm
                         Room::query()->find($state)?->activeLease?->tenant_id,
                     )),
                 Select::make('tenant_id')
-                    ->label('Pelapor')
+                    ->label('Reported by')
                     ->relationship('tenant', 'full_name')
                     ->searchable()
                     ->preload()
-                    ->helperText('Opsional. Terisi otomatis dari penyewa aktif kamar.'),
+                    ->helperText('Optional. Filled in from the room\'s current tenant.'),
                 TextInput::make('title')
-                    ->label('Judul')
-                    ->placeholder('Contoh: AC tidak dingin')
+                    ->label('Title')
+                    ->placeholder('Example: AC not cooling')
                     ->required()
                     ->maxLength(150)
                     ->columnSpanFull(),
                 Textarea::make('description')
-                    ->label('Detail')
+                    ->label('Details')
                     ->rows(4)
                     ->columnSpanFull(),
                 ToggleButtons::make('priority')
-                    ->label('Prioritas')
+                    ->label('Priority')
                     ->options(TicketPriority::class)
                     ->default(TicketPriority::Normal)
                     ->inline()

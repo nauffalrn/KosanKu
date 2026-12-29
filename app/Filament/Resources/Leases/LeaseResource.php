@@ -24,16 +24,14 @@ class LeaseResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static ?string $modelLabel = 'kontrak sewa';
-
-    protected static ?string $pluralModelLabel = 'kontrak sewa';
+    protected static ?string $modelLabel = 'lease';
 
     protected static ?int $navigationSort = 3;
 
     public static function getRecordTitle(?Model $record): string
     {
         /** @var Lease|null $record */
-        return $record ? "Kamar {$record->room->number} – {$record->tenant->full_name}" : static::getModelLabel();
+        return $record ? "Room {$record->room->number} – {$record->tenant->full_name}" : static::getModelLabel();
     }
 
     /**

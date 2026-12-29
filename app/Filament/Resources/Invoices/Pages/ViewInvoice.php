@@ -22,14 +22,14 @@ class ViewInvoice extends ViewRecord
     {
         return [
             RecordPaymentAction::make(),
-            EditAction::make()->label('Ubah rincian'),
+            EditAction::make()->label('Edit items'),
             Action::make('void')
-                ->label('Batalkan tagihan')
+                ->label('Void invoice')
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
                 ->visible(fn (Invoice $record): bool => $record->status === InvoiceStatus::Unpaid)
                 ->requiresConfirmation()
-                ->modalDescription('Tagihan yang dibatalkan tidak bisa ditagih lagi dan periodenya tidak dibuat ulang.')
+                ->modalDescription('A void invoice can no longer be collected and its period is not invoiced again.')
                 ->action(function (Invoice $record, VoidInvoice $voidInvoice, Action $action): void {
                     try {
                         $voidInvoice->handle($record);
@@ -38,7 +38,7 @@ class ViewInvoice extends ViewRecord
                         $action->halt();
                     }
 
-                    Notification::make()->success()->title('Tagihan dibatalkan')->send();
+                    Notification::make()->success()->title('Invoice voided')->send();
                 }),
         ];
     }

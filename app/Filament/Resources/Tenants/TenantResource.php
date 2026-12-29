@@ -20,9 +20,7 @@ class TenantResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $modelLabel = 'penyewa';
-
-    protected static ?string $pluralModelLabel = 'penyewa';
+    protected static ?string $modelLabel = 'tenant';
 
     protected static ?string $recordTitleAttribute = 'full_name';
 

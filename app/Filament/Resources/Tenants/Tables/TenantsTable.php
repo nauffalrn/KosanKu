@@ -15,18 +15,18 @@ class TenantsTable
             ->defaultSort('full_name')
             ->columns([
                 TextColumn::make('full_name')
-                    ->label('Nama lengkap')
+                    ->label('Full name')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('phone')
-                    ->label('Nomor HP')
+                    ->label('Phone number')
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('emergency_contact_name')
-                    ->label('Kontak darurat')
+                    ->label('Emergency contact')
                     ->toggleable(),
                 TextColumn::make('created_at')
-                    ->label('Terdaftar')
+                    ->label('Registered')
                     ->date()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

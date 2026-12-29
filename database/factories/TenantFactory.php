@@ -13,8 +13,10 @@ class TenantFactory extends Factory
     public function definition(): array
     {
         return [
-            'full_name' => fake()->name(),
-            'phone' => fake()->unique()->numerify('08##########'),
+            // Bukan fake()->name(): versi Indonesianya sering menambahkan gelar (S.Kom, M.Pd).
+            'full_name' => fake()->firstName().' '.fake()->lastName(),
+            // Awalan 0800 bukan nomor seluler, jadi nomor contoh tidak pernah milik orang sungguhan.
+            'phone' => fake()->unique()->numerify('0800########'),
             'id_card_number' => null,
             'emergency_contact_name' => null,
             'emergency_contact_phone' => null,

@@ -14,22 +14,22 @@ class TicketInfolist
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Keluhan')
+                Section::make('Complaint')
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('room.number')->label('Kamar'),
-                        TextEntry::make('tenant.full_name')->label('Pelapor')->placeholder('-'),
-                        TextEntry::make('created_at')->label('Dilaporkan')->dateTime(),
+                        TextEntry::make('room.number')->label('Room'),
+                        TextEntry::make('tenant.full_name')->label('Reported by')->placeholder('-'),
+                        TextEntry::make('created_at')->label('Reported')->dateTime(),
                         TextEntry::make('status')->label('Status')->badge(),
-                        TextEntry::make('priority')->label('Prioritas')->badge(),
-                        TextEntry::make('description')->label('Detail')->placeholder('-')->columnSpanFull(),
+                        TextEntry::make('priority')->label('Priority')->badge(),
+                        TextEntry::make('description')->label('Details')->placeholder('-')->columnSpanFull(),
                     ]),
-                Section::make('Penyelesaian')
+                Section::make('Resolution')
                     ->columns(3)
                     ->visible(fn (Ticket $record): bool => filled($record->resolution))
                     ->schema([
-                        TextEntry::make('resolved_at')->label('Selesai pada')->dateTime()->placeholder('Dibuka lagi'),
-                        TextEntry::make('resolution')->label('Catatan')->columnSpan(2),
+                        TextEntry::make('resolved_at')->label('Resolved at')->dateTime()->placeholder('Reopened'),
+                        TextEntry::make('resolution')->label('Notes')->columnSpan(2),
                     ]),
             ]);
     }

@@ -16,12 +16,12 @@ class RoomForm
         return $schema
             ->components([
                 TextInput::make('number')
-                    ->label('Nomor kamar')
+                    ->label('Room number')
                     ->required()
                     ->maxLength(20)
                     ->unique(ignoreRecord: true),
                 Rupiah::input('monthly_price')
-                    ->label('Harga per bulan')
+                    ->label('Price per month')
                     ->required()
                     ->minValue(1),
                 Select::make('status')

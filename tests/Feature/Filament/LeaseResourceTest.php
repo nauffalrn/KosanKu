@@ -112,7 +112,7 @@ class LeaseResourceTest extends TestCase
             ->assertActionVisible('endLease')
             ->callAction('endLease', data: ['deposit_refunded_amount' => 200_000])
             ->assertHasNoActionErrors()
-            ->assertNotified('Kontrak diakhiri');
+            ->assertNotified('Lease ended');
 
         $lease->refresh();
         $this->assertSame(LeaseStatus::Ended, $lease->status);

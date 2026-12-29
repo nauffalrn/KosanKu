@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Invoices\Tables\InvoicesTable;
 use App\Models\Invoice;
+use Filament\Tables\Enums\PaginationMode;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 
@@ -26,10 +27,11 @@ class UpcomingInvoices extends TableWidget
             ->query(Invoice::query()
                 ->outstanding()
                 ->whereDate('due_date', '<=', today()->addDays(self::DAYS_AHEAD)))
-            ->heading('Perlu ditagih (sampai '.self::DAYS_AHEAD.' hari ke depan)')
-            ->emptyStateHeading('Tidak ada tagihan yang perlu ditagih')
+            ->heading('To collect (next '.self::DAYS_AHEAD.' days)')
+            ->emptyStateHeading('Nothing to collect')
             ->recordActions([])
             ->recordUrl(fn (Invoice $record): string => InvoiceResource::getUrl('view', ['record' => $record]))
-            ->paginated([5]);
+            // Widget bawaan memakai mode sederhana yang tidak menampilkan jumlah data.
+            ->paginationMode(PaginationMode::Default);
     }
 }

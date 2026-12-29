@@ -24,9 +24,9 @@ class ManageSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?string $navigationLabel = 'Pengaturan';
+    protected static ?string $navigationLabel = 'Settings';
 
-    protected static ?string $title = 'Pengaturan kos';
+    protected static ?string $title = 'Boarding house settings';
 
     protected static ?string $slug = 'settings';
 
@@ -45,18 +45,18 @@ class ManageSettings extends Page
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Pembayaran')
+                Section::make('Payments')
                     ->schema([
                         Toggle::make('allow_partial_payment')
-                            ->label('Izinkan pembayaran dicicil'),
+                            ->label('Allow partial payments'),
                     ]),
-                Section::make('Default kontrak baru')
-                    ->description('Hanya dipakai saat membuat kontrak baru. Kontrak yang sudah berjalan tidak berubah.')
+                Section::make('New lease defaults')
+                    ->description('Only used when creating a new lease. Existing leases do not change.')
                     ->schema([
                         Toggle::make('default_electricity_included')
-                            ->label('Listrik termasuk harga sewa'),
+                            ->label('Electricity included in rent'),
                         Toggle::make('default_water_included')
-                            ->label('Air termasuk harga sewa'),
+                            ->label('Water included in rent'),
                     ]),
             ]);
     }
@@ -71,7 +71,7 @@ class ManageSettings extends Page
                     ->footer([
                         Actions::make([
                             Action::make('save')
-                                ->label('Simpan')
+                                ->label('Save')
                                 ->submit('save'),
                         ]),
                     ]),
@@ -84,7 +84,7 @@ class ManageSettings extends Page
 
         Notification::make()
             ->success()
-            ->title('Pengaturan disimpan')
+            ->title('Settings saved')
             ->send();
     }
 }

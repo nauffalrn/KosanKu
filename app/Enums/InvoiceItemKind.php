@@ -16,12 +16,12 @@ enum InvoiceItemKind: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Rent => 'Sewa',
+            self::Rent => 'Rent',
             self::Deposit => 'Deposit',
-            self::Electricity => 'Listrik',
-            self::Water => 'Air',
-            self::Penalty => 'Denda',
-            self::Other => 'Lain-lain',
+            self::Electricity => 'Electricity',
+            self::Water => 'Water',
+            self::Penalty => 'Penalty',
+            self::Other => 'Other',
         };
     }
 }

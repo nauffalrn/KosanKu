@@ -32,13 +32,13 @@ class RecordPaymentAction extends Action
         parent::setUp();
 
         $this
-            ->label('Catat pembayaran')
+            ->label('Record payment')
             ->icon(Heroicon::OutlinedBanknotes)
             ->color('success')
             ->visible(fn (Invoice $record): bool => $record->isOutstanding())
-            ->modalHeading('Catat pembayaran')
-            ->modalDescription('Pembayaran yang sudah dicatat tidak bisa diubah atau dihapus. Periksa kembali sebelum menyimpan.')
-            ->modalSubmitActionLabel('Simpan pembayaran')
+            ->modalHeading('Record payment')
+            ->modalDescription('A recorded payment cannot be changed or deleted. Check it before saving.')
+            ->modalSubmitActionLabel('Save payment')
             ->fillForm(fn (Invoice $record): array => [
                 'amount' => $record->outstandingAmount(),
                 'method' => PaymentMethod::Cash,
@@ -46,22 +46,22 @@ class RecordPaymentAction extends Action
             ])
             ->schema(fn (Invoice $record): array => [
                 Rupiah::input('amount')
-                    ->label('Jumlah')
+                    ->label('Amount')
                     ->helperText(self::amountHelperText($record->outstandingAmount()))
                     ->required()
                     ->minValue(1)
                     ->maxValue($record->outstandingAmount()),
                 Select::make('method')
-                    ->label('Metode')
+                    ->label('Method')
                     ->options(PaymentMethod::class)
                     ->required(),
                 DateTimePicker::make('paid_at')
-                    ->label('Waktu bayar')
+                    ->label('Paid at')
                     ->maxDate(now())
                     ->required(),
                 Textarea::make('notes')
-                    ->label('Catatan')
-                    ->placeholder('Contoh: transfer dari rekening a.n. Budi'),
+                    ->label('Notes')
+                    ->placeholder('Example: transfer from Budi\'s account'),
             ])
             ->action(function (array $data, Invoice $record, RecordPayment $recordPayment): void {
                 try {
@@ -77,16 +77,19 @@ class RecordPaymentAction extends Action
                     $this->halt();
                 }
 
-                Notification::make()->success()->title('Pembayaran dicatat')->send();
+                // RecordPayment mengubah salinan yang dikunci; muat ulang supaya status di halaman ikut baru.
+                $record->refresh();
+
+                Notification::make()->success()->title('Payment recorded')->send();
             });
     }
 
     private static function amountHelperText(int $outstanding): string
     {
-        $text = 'Sisa tagihan: '.Money::rupiah($outstanding).'.';
+        $text = 'Outstanding: '.Money::rupiah($outstanding).'.';
 
         return Setting::current()->allow_partial_payment
-            ? $text.' Boleh dicicil.'
-            : $text.' Cicilan tidak diizinkan, harus dibayar penuh.';
+            ? $text.' Partial payments are allowed.'
+            : $text.' Partial payments are not allowed; the full amount is required.';
     }
 }

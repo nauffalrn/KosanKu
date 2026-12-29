@@ -15,10 +15,10 @@ enum InvoiceStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Unpaid => 'Belum dibayar',
-            self::PartiallyPaid => 'Dibayar sebagian',
-            self::Paid => 'Lunas',
-            self::Void => 'Dibatalkan',
+            self::Unpaid => 'Unpaid',
+            self::PartiallyPaid => 'Partially paid',
+            self::Paid => 'Paid',
+            self::Void => 'Void',
         };
     }
 

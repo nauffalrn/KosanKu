@@ -13,9 +13,9 @@ enum BillingUnit: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Week => 'Minggu',
-            self::Month => 'Bulan',
-            self::Year => 'Tahun',
+            self::Week => 'Week',
+            self::Month => 'Month',
+            self::Year => 'Year',
         };
     }
 
@@ -26,12 +26,12 @@ enum BillingUnit: string implements HasLabel
     {
         if ($interval === 1) {
             return match ($this) {
-                self::Week => 'Mingguan',
-                self::Month => 'Bulanan',
-                self::Year => 'Tahunan',
+                self::Week => 'Weekly',
+                self::Month => 'Monthly',
+                self::Year => 'Yearly',
             };
         }
 
-        return "Tiap {$interval} ".strtolower($this->getLabel());
+        return "Every {$interval} ".strtolower($this->getLabel()).'s';
     }
 }

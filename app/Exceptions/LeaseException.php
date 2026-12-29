@@ -13,21 +13,21 @@ class LeaseException extends DomainException
 {
     public static function roomNotAvailable(Room $room): self
     {
-        return new self("Kamar {$room->number} tidak tersedia untuk disewa.");
+        return new self("Room {$room->number} is not available for rent.");
     }
 
     public static function alreadyEnded(): self
     {
-        return new self('Kontrak ini sudah selesai.');
+        return new self('This lease has already ended.');
     }
 
     public static function refundExceedsDeposit(int $deposit): self
     {
-        return new self('Deposit yang dikembalikan tidak boleh melebihi deposit awal ('.Money::rupiah($deposit).').');
+        return new self('The refund cannot exceed the original deposit ('.Money::rupiah($deposit).').');
     }
 
     public static function hasInvoices(): self
     {
-        return new self('Kontrak yang sudah punya tagihan tidak bisa dihapus. Akhiri kontrak sebagai gantinya.');
+        return new self('A lease with invoices cannot be deleted. End the lease instead.');
     }
 }

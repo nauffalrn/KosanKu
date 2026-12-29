@@ -45,8 +45,9 @@ class KosOverview extends StatsOverviewWidget
         $available = (int) ($counts[RoomStatus::Available->value] ?? 0);
         $maintenance = (int) ($counts[RoomStatus::Maintenance->value] ?? 0);
 
-        return Stat::make('Kamar terisi', "{$occupied} / ".($occupied + $available + $maintenance))
-            ->description("{$available} kosong, {$maintenance} perbaikan")
+        return Stat::make('Occupied rooms', "{$occupied} / ".($occupied + $available + $maintenance))
+            ->description("{$available} vacant, {$maintenance} maintenance")
+            ->color('info')
             ->icon(Heroicon::OutlinedHomeModern)
             ->url(RoomResource::getUrl('index'));
     }
@@ -55,8 +56,9 @@ class KosOverview extends StatsOverviewWidget
     {
         $query = Invoice::query()->outstanding();
 
-        return Stat::make('Belum lunas', Money::rupiah(Invoice::balanceOf($query->clone())))
-            ->description($query->count().' tagihan')
+        return Stat::make('Outstanding', Money::rupiah(Invoice::balanceOf($query->clone())))
+            ->description($query->count().' '.str('invoice')->plural($query->count()))
+            ->color('warning')
             ->icon(Heroicon::OutlinedBanknotes)
             ->url(InvoiceResource::getUrl('index', ['tab' => 'outstanding']));
     }
@@ -66,9 +68,8 @@ class KosOverview extends StatsOverviewWidget
         $query = Invoice::query()->outstanding()->whereDate('due_date', '<', today());
         $count = $query->count();
 
-        return Stat::make('Lewat jatuh tempo', Money::rupiah(Invoice::balanceOf($query->clone())))
-            ->description($count > 0 ? "{$count} tagihan perlu ditagih" : 'Tidak ada tunggakan')
-            ->descriptionIcon($count > 0 ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckCircle)
+        return Stat::make('Overdue', Money::rupiah(Invoice::balanceOf($query->clone())))
+            ->description($count > 0 ? "{$count} to collect" : 'None')
             ->color($count > 0 ? 'danger' : 'success')
             ->icon(Heroicon::OutlinedClock)
             ->url(InvoiceResource::getUrl('index', ['tab' => 'overdue']));
@@ -80,8 +81,9 @@ class KosOverview extends StatsOverviewWidget
             ->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->sum('amount');
 
-        return Stat::make('Pemasukan bulan ini', Money::rupiah((int) $income))
-            ->description(now()->locale('id')->translatedFormat('F Y'))
+        return Stat::make('Income this month', Money::rupiah((int) $income))
+            ->description(now()->format('F Y'))
+            ->color('success')
             ->icon(Heroicon::OutlinedArrowTrendingUp);
     }
 }

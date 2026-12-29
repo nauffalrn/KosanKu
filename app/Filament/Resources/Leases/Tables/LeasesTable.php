@@ -23,22 +23,22 @@ class LeasesTable
             ->defaultSort('start_date', 'desc')
             ->columns([
                 TextColumn::make('room.number')
-                    ->label('Kamar')
+                    ->label('Room')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('tenant.full_name')
-                    ->label('Penyewa')
+                    ->label('Tenant')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('start_date')
-                    ->label('Mulai')
+                    ->label('Start')
                     ->date()
                     ->sortable(),
                 TextColumn::make('billing_cycle')
-                    ->label('Siklus')
+                    ->label('Cycle')
                     ->state(fn (Lease $record): string => $record->billingCycleLabel()),
                 Rupiah::column('price_per_period')
-                    ->label('Harga per siklus')
+                    ->label('Price per cycle')
                     ->sortable(),
                 TextColumn::make('status')
                     ->label('Status')

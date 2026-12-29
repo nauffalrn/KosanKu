@@ -12,11 +12,11 @@ class TicketException extends DomainException
 {
     public static function invalidTransition(TicketStatus $from, TicketStatus $to): self
     {
-        return new self("Keluhan berstatus \"{$from->getLabel()}\" tidak bisa diubah menjadi \"{$to->getLabel()}\".");
+        return new self("A complaint with status \"{$from->getLabel()}\" cannot be changed to \"{$to->getLabel()}\".");
     }
 
     public static function resolutionRequired(): self
     {
-        return new self('Catatan penyelesaian wajib diisi.');
+        return new self('A resolution note is required.');
     }
 }

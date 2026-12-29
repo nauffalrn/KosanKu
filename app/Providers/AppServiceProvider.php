@@ -5,8 +5,14 @@ namespace App\Providers;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
+use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Table;
+use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,18 +20,41 @@ class AppServiceProvider extends ServiceProvider
 
     private const DATE_TIME_FORMAT = 'j M Y H:i';
 
-    public function register(): void
-    {
-        //
-    }
-
     public function boot(): void
     {
         $this->configureFilamentDateFormats();
+        $this->configureFilamentTables();
     }
 
     /**
-     * Format tanggal ala Indonesia ("22 Des 2026") untuk semua tabel dan
+     * Semua tabel: selalu 10 baris per halaman, dan tab, filter aktif, serta
+     * pencarian ada di satu baris toolbar.
+     */
+    private function configureFilamentTables(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table
+            ->paginated([10])
+            // Abaikan pilihan lama (misalnya 25) yang masih tersimpan di session.
+            ->enforcePaginationPageOptions());
+
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_START,
+            fn (): View => view('filament.tables.toolbar-filters', ['livewire' => Livewire::current()]),
+        );
+
+        // Filter aktif sudah ditampilkan di toolbar, jadi baris bawaannya dikosongkan.
+        FilamentView::registerRenderHook(
+            TablesRenderHook::FILTER_INDICATORS,
+            fn (): string => '<!-- lihat filament.tables.toolbar-filters -->',
+        );
+
+        FilamentAsset::register([
+            Css::make('kosanku', resource_path('css/filament.css')),
+        ]);
+    }
+
+    /**
+     * Satu format tanggal ("22 Dec 2026") untuk semua tabel dan
      * halaman detail, supaya tidak perlu ditulis ulang di tiap kolom.
      */
     private function configureFilamentDateFormats(): void

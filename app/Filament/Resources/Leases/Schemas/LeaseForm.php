@@ -26,50 +26,50 @@ class LeaseForm
             ->components([
                 // Kamar dan penyewa hanya dipilih saat membuat kontrak. Jika salah,
                 // hapus kontraknya (selama belum ada tagihan) lalu buat ulang.
-                Section::make('Kamar dan penyewa')
+                Section::make('Room and tenant')
                     ->columns(2)
                     ->visibleOn('create')
                     ->schema([
                         Select::make('room_id')
-                            ->label('Kamar')
+                            ->label('Room')
                             ->relationship(
                                 'room',
                                 'number',
                                 fn (Builder $query) => $query->where('status', RoomStatus::Available),
                             )
-                            ->helperText('Hanya kamar berstatus kosong yang bisa dipilih.')
+                            ->helperText('Only vacant rooms can be selected.')
                             ->required()
                             ->live()
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         Select::make('tenant_id')
-                            ->label('Penyewa')
+                            ->label('Tenant')
                             ->relationship('tenant', 'full_name')
                             ->searchable()
                             ->preload()
                             ->required(),
                     ]),
-                Section::make('Periode dan harga')
+                Section::make('Period and price')
                     ->columns(2)
                     ->schema([
                         DatePicker::make('start_date')
-                            ->label('Tanggal mulai')
-                            ->helperText('Tagihan jatuh tempo mengikuti tanggal ini.')
+                            ->label('Start date')
+                            ->helperText('Invoices are due on this day of each cycle.')
                             ->default(today())
                             ->required(),
                         DatePicker::make('end_date')
-                            ->label('Rencana tanggal selesai')
-                            ->helperText('Kosongkan jika kontrak berjalan terus.')
+                            ->label('Planned end date')
+                            ->helperText('Leave empty for an open-ended lease.')
                             ->after('start_date'),
                         Select::make('billing_unit')
-                            ->label('Siklus tagihan')
+                            ->label('Billing cycle')
                             ->options(BillingUnit::class)
                             ->default(BillingUnit::Month)
                             ->required()
                             ->live()
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         TextInput::make('billing_interval')
-                            ->label('Setiap')
-                            ->helperText('Contoh: siklus Bulan dan setiap 3 berarti ditagih tiap 3 bulan.')
+                            ->label('Every')
+                            ->helperText('Example: cycle Month and every 3 means one invoice every 3 months.')
                             ->integer()
                             ->minValue(1)
                             ->maxValue(52)
@@ -78,12 +78,12 @@ class LeaseForm
                             ->live(onBlur: true)
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         Rupiah::input('price_per_period')
-                            ->label('Harga per siklus')
-                            ->helperText('Sewa bulanan terisi otomatis dari harga kamar. Harga ini tidak ikut berubah jika harga kamar berubah.')
+                            ->label('Price per cycle')
+                            ->helperText('Filled in from the room price for monthly cycles. It does not change when the room price changes.')
                             ->minValue(1)
                             ->required(),
                     ]),
-                Section::make('Deposit dan utilitas')
+                Section::make('Deposit and utilities')
                     ->columns(2)
                     ->schema([
                         Rupiah::input('deposit_amount')
@@ -93,10 +93,10 @@ class LeaseForm
                             ->required()
                             ->columnSpanFull(),
                         Toggle::make('electricity_included')
-                            ->label('Listrik termasuk harga sewa')
+                            ->label('Electricity included in rent')
                             ->default(fn (): bool => Setting::current()->default_electricity_included),
                         Toggle::make('water_included')
-                            ->label('Air termasuk harga sewa')
+                            ->label('Water included in rent')
                             ->default(fn (): bool => Setting::current()->default_water_included),
                     ]),
             ]);

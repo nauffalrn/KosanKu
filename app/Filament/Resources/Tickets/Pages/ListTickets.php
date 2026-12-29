@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tickets\Pages;
 
 use App\Enums\TicketStatus;
+use App\Filament\Concerns\HasTabsInToolbar;
 use App\Filament\Resources\Tickets\TicketResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListTickets extends ListRecords
 {
+    use HasTabsInToolbar;
+
     protected static string $resource = TicketResource::class;
 
     protected function getHeaderActions(): array
@@ -23,11 +26,11 @@ class ListTickets extends ListRecords
     public function getTabs(): array
     {
         return [
-            'active' => Tab::make('Belum selesai')
+            'active' => Tab::make('Open')
                 ->modifyQueryUsing(fn (Builder $query) => $query->active()),
-            'resolved' => Tab::make('Selesai')
+            'resolved' => Tab::make('Resolved')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TicketStatus::Resolved)),
-            'all' => Tab::make('Semua'),
+            'all' => Tab::make('All'),
         ];
     }
 }

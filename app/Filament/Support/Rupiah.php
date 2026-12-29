@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Support\RawJs;
 use Filament\Tables\Columns\TextColumn;
 
 /**
@@ -24,6 +25,11 @@ final class Rupiah
 
     public static function input(string $name): TextInput
     {
-        return TextInput::make($name)->integer()->prefix('Rp');
+        return TextInput::make($name)
+            ->integer()
+            ->prefix('Rp')
+            // Titik ribuan muncul saat mengetik, lalu dibuang lagi sebelum divalidasi dan disimpan.
+            ->mask(RawJs::make("\$money(\$input, ',', '.', 0)"))
+            ->stripCharacters('.');
     }
 }

@@ -14,9 +14,9 @@ enum TicketStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Open => 'Baru',
-            self::InProgress => 'Dikerjakan',
-            self::Resolved => 'Selesai',
+            self::Open => 'New',
+            self::InProgress => 'In progress',
+            self::Resolved => 'Resolved',
         };
     }
 

@@ -20,34 +20,34 @@ class InvoiceForm
             ->columns(1)
             ->components([
                 DatePicker::make('due_date')
-                    ->label('Jatuh tempo')
+                    ->label('Due date')
                     ->required(),
                 Repeater::make('items')
-                    ->label('Rincian tagihan')
+                    ->label('Invoice items')
                     ->relationship()
                     ->table([
-                        TableColumn::make('Jenis'),
-                        TableColumn::make('Keterangan'),
-                        TableColumn::make('Jumlah'),
+                        TableColumn::make('Type'),
+                        TableColumn::make('Description'),
+                        TableColumn::make('Amount'),
                     ])
                     ->schema([
                         Select::make('kind')
                             ->options(InvoiceItemKind::class)
-                            ->default(InvoiceItemKind::Electricity)
+                            ->default(InvoiceItemKind::Other)
                             ->required(),
                         TextInput::make('description')
-                            ->placeholder('Contoh: Listrik 120 kWh')
+                            ->placeholder('Example: Key replacement')
                             ->maxLength(200)
                             ->required(),
                         Rupiah::input('amount')
                             ->minValue(1)
                             ->required(),
                     ])
-                    ->addActionLabel('Tambah biaya')
+                    ->addActionLabel('Add fee')
                     ->minItems(1)
                     ->reorderable(false),
                 Textarea::make('notes')
-                    ->label('Catatan'),
+                    ->label('Notes'),
             ]);
     }
 }

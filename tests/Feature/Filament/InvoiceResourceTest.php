@@ -36,7 +36,7 @@ class InvoiceResourceTest extends TestCase
 
         Livewire::test(ViewLease::class, ['record' => $lease->getRouteKey()])
             ->callAction('generateNextInvoice')
-            ->assertNotified('Tagihan dibuat')
+            ->assertNotified('Invoice created')
             ->assertRedirect(InvoiceResource::getUrl('view', ['record' => $lease->invoices()->sole()]));
     }
 
@@ -64,7 +64,7 @@ class InvoiceResourceTest extends TestCase
                 'paid_at' => now()->subHour()->toDateTimeString(),
             ])
             ->assertHasNoActionErrors()
-            ->assertNotified('Pembayaran dicatat');
+            ->assertNotified('Payment recorded');
 
         $this->assertSame(InvoiceStatus::PartiallyPaid, $invoice->fresh()->status);
         $this->assertSame(PaymentMethod::BankTransfer, $invoice->payments()->sole()->method);
@@ -119,7 +119,7 @@ class InvoiceResourceTest extends TestCase
 
         Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
             ->callAction('void')
-            ->assertNotified('Tagihan dibatalkan');
+            ->assertNotified('Invoice voided');
 
         $this->assertSame(InvoiceStatus::Void, $invoice->fresh()->status);
     }

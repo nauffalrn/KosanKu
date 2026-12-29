@@ -20,9 +20,7 @@ class RoomResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
-    protected static ?string $modelLabel = 'kamar';
-
-    protected static ?string $pluralModelLabel = 'kamar';
+    protected static ?string $modelLabel = 'room';
 
     protected static ?string $recordTitleAttribute = 'number';
 

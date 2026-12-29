@@ -18,11 +18,11 @@ class BillingUnitTest extends TestCase
     public static function cycleLabels(): array
     {
         return [
-            'mingguan' => [BillingUnit::Week, 1, 'Mingguan'],
-            'bulanan' => [BillingUnit::Month, 1, 'Bulanan'],
-            'tahunan' => [BillingUnit::Year, 1, 'Tahunan'],
-            'tiap 3 bulan' => [BillingUnit::Month, 3, 'Tiap 3 bulan'],
-            'tiap 2 minggu' => [BillingUnit::Week, 2, 'Tiap 2 minggu'],
+            'mingguan' => [BillingUnit::Week, 1, 'Weekly'],
+            'bulanan' => [BillingUnit::Month, 1, 'Monthly'],
+            'tahunan' => [BillingUnit::Year, 1, 'Yearly'],
+            'tiap 3 bulan' => [BillingUnit::Month, 3, 'Every 3 months'],
+            'tiap 2 minggu' => [BillingUnit::Week, 2, 'Every 2 weeks'],
         ];
     }
 }

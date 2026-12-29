@@ -16,31 +16,31 @@ class TenantForm
     {
         return $schema
             ->components([
-                Section::make('Data penyewa')
+                Section::make('Tenant details')
                     ->columns(2)
                     ->schema([
                         TextInput::make('full_name')
-                            ->label('Nama lengkap')
+                            ->label('Full name')
                             ->required()
                             ->maxLength(100),
-                        self::phoneInput('phone', 'Nomor HP')
+                        self::phoneInput('phone', 'Phone number')
                             ->required()
                             ->unique(ignoreRecord: true),
                         TextInput::make('id_card_number')
-                            ->label('Nomor KTP (NIK)')
-                            ->helperText('Opsional. Disimpan terenkripsi.')
+                            ->label('ID card number (NIK)')
+                            ->helperText('Optional. Stored encrypted.')
                             ->rule('digits:16'),
                     ]),
-                Section::make('Kontak darurat')
+                Section::make('Emergency contact')
                     ->columns(2)
                     ->schema([
                         TextInput::make('emergency_contact_name')
-                            ->label('Nama')
+                            ->label('Name')
                             ->maxLength(100),
-                        self::phoneInput('emergency_contact_phone', 'Nomor HP'),
+                        self::phoneInput('emergency_contact_phone', 'Phone number'),
                     ]),
                 Textarea::make('notes')
-                    ->label('Catatan')
+                    ->label('Notes')
                     ->columnSpanFull(),
             ]);
     }

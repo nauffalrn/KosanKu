@@ -43,7 +43,7 @@ class GenerateNextInvoice
 
             $invoice->items()->create([
                 'kind' => InvoiceItemKind::Rent,
-                'description' => "Sewa kamar {$lease->room->number}, {$period->label()}",
+                'description' => "Rent for room {$lease->room->number}, {$period->label()}",
                 'amount' => $lease->price_per_period,
             ]);
 

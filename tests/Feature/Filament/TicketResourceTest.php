@@ -76,11 +76,11 @@ class TicketResourceTest extends TestCase
 
         Livewire::test(ViewTicket::class, ['record' => $ticket->getRouteKey()])
             ->callAction('start')
-            ->assertNotified('Keluhan sedang dikerjakan')
+            ->assertNotified('Complaint in progress')
             ->assertActionHidden('start')
             ->callAction('resolve', data: ['resolution' => 'Keran diganti'])
             ->assertHasNoActionErrors()
-            ->assertNotified('Keluhan selesai')
+            ->assertNotified('Complaint resolved')
             ->assertActionVisible('reopen')
             ->assertActionHidden('edit');
 

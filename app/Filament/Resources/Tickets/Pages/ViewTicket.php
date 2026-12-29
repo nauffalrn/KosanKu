@@ -22,35 +22,35 @@ class ViewTicket extends ViewRecord
     {
         return [
             Action::make('start')
-                ->label('Mulai dikerjakan')
+                ->label('Start work')
                 ->icon(Heroicon::OutlinedPlay)
                 ->color('warning')
                 ->visible(fn (Ticket $record): bool => $record->status === TicketStatus::Open)
-                ->action($this->changeStatus(fn (Ticket $ticket) => $ticket->start(), 'Keluhan sedang dikerjakan')),
+                ->action($this->changeStatus(fn (Ticket $ticket) => $ticket->start(), 'Complaint in progress')),
             Action::make('resolve')
-                ->label('Tandai selesai')
+                ->label('Mark as resolved')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->color('success')
                 ->visible(fn (Ticket $record): bool => $record->isActive())
-                ->modalHeading('Tandai keluhan selesai')
+                ->modalHeading('Mark complaint as resolved')
                 ->schema([
                     Textarea::make('resolution')
-                        ->label('Catatan penyelesaian')
-                        ->placeholder('Contoh: AC diservis, freon diisi ulang. Biaya Rp 250.000.')
+                        ->label('Resolution note')
+                        ->placeholder('Example: AC serviced and freon refilled. Cost Rp 250.000.')
                         ->required(),
                 ])
                 ->action(fn (array $data, Ticket $record, Action $action) => $this->changeStatus(
                     fn (Ticket $ticket) => $ticket->resolve($data['resolution']),
-                    'Keluhan selesai',
+                    'Complaint resolved',
                 )($record, $action)),
             Action::make('reopen')
-                ->label('Buka lagi')
+                ->label('Reopen')
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->visible(fn (Ticket $record): bool => $record->status === TicketStatus::Resolved)
                 ->requiresConfirmation()
-                ->modalDescription('Gunakan jika masalahnya muncul lagi. Catatan penyelesaian sebelumnya tetap disimpan.')
-                ->action($this->changeStatus(fn (Ticket $ticket) => $ticket->reopen(), 'Keluhan dibuka lagi')),
+                ->modalDescription('Use this if the problem comes back. The previous resolution note is kept.')
+                ->action($this->changeStatus(fn (Ticket $ticket) => $ticket->reopen(), 'Complaint reopened')),
             EditAction::make(),
         ];
     }

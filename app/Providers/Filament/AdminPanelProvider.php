@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Actions\Action;
+use Filament\Auth\Http\Controllers\LogoutController;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -16,6 +19,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Component;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -27,6 +31,24 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('KosanKu')
+            ->globalSearch(false)
+            ->sidebarWidth('14rem')
+            ->userMenuItems([
+                // Bawaan Filament langsung logout saat diklik; di sini minta konfirmasi dulu.
+                'logout' => fn (Action $action): Action => $action
+                    ->url(null)
+                    ->postToUrl(false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Sign out?')
+                    ->modalDescription('You need to sign in again to manage your boarding house.')
+                    ->modalSubmitActionLabel('Sign out')
+                    ->color('danger')
+                    ->action(function (Component $livewire): void {
+                        app(LogoutController::class)();
+
+                        $livewire->redirect(Filament::getLoginUrl());
+                    }),
+            ])
             ->colors([
                 'primary' => Color::Teal,
             ])

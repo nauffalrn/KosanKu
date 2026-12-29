@@ -15,5 +15,5 @@ class InvoicesRelationManager extends RelationManager
 
     protected static ?string $relatedResource = InvoiceResource::class;
 
-    protected static ?string $title = 'Tagihan';
+    protected static ?string $title = 'Invoices';
 }

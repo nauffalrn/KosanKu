@@ -27,24 +27,24 @@ class InvoicesTable
             ->defaultSort('due_date')
             ->columns([
                 TextColumn::make('lease.room.number')
-                    ->label('Kamar')
+                    ->label('Room')
                     ->searchable()
                     ->hidden($isInsideLease),
                 TextColumn::make('lease.tenant.full_name')
-                    ->label('Penyewa')
+                    ->label('Tenant')
                     ->searchable()
                     ->wrap()
                     ->hidden($isInsideLease),
                 TextColumn::make('period')
-                    ->label('Periode')
+                    ->label('Period')
                     ->state(fn (Invoice $record): string => $record->period()->label()),
                 TextColumn::make('due_date')
-                    ->label('Jatuh tempo')
+                    ->label('Due date')
                     ->date()
                     ->sortable()
                     ->color(fn (Invoice $record): ?string => $record->isOverdue() ? 'danger' : null),
                 Rupiah::column('total_amount')->label('Total'),
-                Rupiah::column('paid_amount')->label('Dibayar')->placeholder('-'),
+                Rupiah::column('paid_amount')->label('Paid')->placeholder('-'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),

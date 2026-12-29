@@ -13,8 +13,8 @@ enum LeaseStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Active => 'Aktif',
-            self::Ended => 'Selesai',
+            self::Active => 'Active',
+            self::Ended => 'Ended',
         };
     }
 

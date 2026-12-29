@@ -33,7 +33,7 @@ app/
 │   │       ├── Schemas/           # Definisi form
 │   │       ├── Tables/            # Definisi tabel
 │   │       └── Pages/             # Halaman list, create, edit
-│   └── Pages/             # Halaman khusus (Pengaturan)
+│   └── Pages/             # Halaman khusus (Settings)
 └── Providers/Filament/    # Konfigurasi panel admin
 database/
 ├── migrations/            # Skema database
@@ -128,8 +128,8 @@ Aturan tagihan:
 - Kontrak yang mulai tanggal 29–31 ditagih di tanggal terakhir untuk bulan yang
   lebih pendek, lalu kembali ke tanggal aslinya (31 Jan, 28 Feb, 31 Mar).
 - Tagihan pertama berisi sewa + deposit. Biaya lain (listrik, denda) ditambahkan
-  lewat "Ubah rincian" selama tagihan belum dibayar.
-- Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Pengaturan.
+  lewat "Edit items" selama tagihan belum dibayar.
+- Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Settings.
 
 ---
 
@@ -139,6 +139,7 @@ Aturan tagihan:
 |---|---|
 | `php artisan test` | Jalankan semua test |
 | `vendor/bin/pint` | Rapikan format kode |
+| `php artisan filament:assets` | Terbitkan ulang CSS setelah mengubah `resources/css/filament.css` |
 | `php artisan migrate` | Jalankan migration baru |
 | `php artisan migrate:fresh --seed` | Reset database development dan isi data contoh |
 | `php artisan invoices:generate` | Buat tagihan untuk periode yang akan datang |

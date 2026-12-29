@@ -1,0 +1,75 @@
+/*
+ * Penyesuaian kecil di atas tema bawaan Filament (warna memakai variabel tema).
+ * Setelah mengubah file ini, jalankan: php artisan filament:assets
+ */
+
+/* Toolbar tabel: tab, filter aktif, dan pencarian dalam satu baris. */
+.kos-toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.kos-toolbar-filters + * {
+    margin-inline-start: auto;
+}
+
+.kos-toolbar-tabs.fi-tabs {
+    margin-inline: 0;
+    padding: 0;
+    max-width: 100%;
+    background: transparent;
+    box-shadow: none;
+}
+
+.kos-toolbar-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Paginasi ringkas: "< 1 of 3 >" di tengah. */
+.fi-pagination.kos-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.kos-pagination-overview {
+    min-width: 4rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kartu dasbor: keterangan menjadi label oval berwarna di kanan atas. */
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 0.75rem;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    grid-column: 1 / -1;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description.fi-color {
+    grid-area: 1 / 2;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--color-100);
+    color: var(--color-800);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dark .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description.fi-color {
+    background: color-mix(in oklab, var(--color-400) 20%, transparent);
+    color: var(--color-200);
+}

@@ -17,8 +17,8 @@ use Illuminate\Console\Command;
  * Aman dijalankan berulang kali: periode yang sudah ditagih tidak dibuat lagi.
  * Jika scheduler sempat mati beberapa hari, periode yang terlewat ikut dibuat.
  */
-#[Signature('invoices:generate {--days=7 : Buat tagihan yang periodenya dimulai dalam N hari ke depan}')]
-#[Description('Buat tagihan untuk periode sewa yang akan datang')]
+#[Signature('invoices:generate {--days=7 : Create invoices for periods starting within N days}')]
+#[Description('Create invoices for upcoming rental periods')]
 class GenerateDueInvoices extends Command
 {
     public function handle(GenerateNextInvoice $generateNextInvoice): int
@@ -35,14 +35,14 @@ class GenerateDueInvoices extends Command
                         $created++;
                     } catch (InvoiceException $exception) {
                         // Kontrak berubah di tengah proses (misalnya baru diakhiri). Lewati saja.
-                        $this->warn("Kontrak {$lease->id}: {$exception->getMessage()}");
+                        $this->warn("Lease {$lease->id}: {$exception->getMessage()}");
 
                         break;
                     }
                 }
             });
 
-        $this->info("{$created} tagihan dibuat.");
+        $this->info("{$created} invoices created.");
 
         return self::SUCCESS;
     }
