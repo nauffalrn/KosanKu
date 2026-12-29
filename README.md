@@ -181,3 +181,4 @@ Aturan tagihan:
 - [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
 - [x] Keluhan penyewa (dicatat admin, status Baru → Dikerjakan → Selesai)
+- [ ] Public API dan webhook, lihat [`docs/roadmap.md`](docs/roadmap.md)
