@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Tickets\Schemas;
 use App\Models\Ticket;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 class TicketInfolist
@@ -23,6 +24,12 @@ class TicketInfolist
                         TextEntry::make('status')->label('Status')->badge(),
                         TextEntry::make('priority')->label('Priority')->badge(),
                         TextEntry::make('description')->label('Details')->placeholder('-')->columnSpanFull(),
+                    ]),
+                Section::make('Photo evidence')
+                    ->visible(fn (Ticket $record): bool => filled($record->attachments))
+                    ->schema([
+                        View::make('filament.tickets.attachments')
+                            ->viewData(fn (Ticket $record): array => ['urls' => $record->attachmentUrls()]),
                     ]),
                 Section::make('Resolution')
                     ->columns(3)

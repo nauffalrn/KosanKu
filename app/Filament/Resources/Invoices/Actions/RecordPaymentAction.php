@@ -5,8 +5,10 @@ namespace App\Filament\Resources\Invoices\Actions;
 use App\Actions\Invoices\RecordPayment;
 use App\Enums\PaymentMethod;
 use App\Exceptions\InvoiceException;
+use App\Filament\Support\PrivateUpload;
 use App\Filament\Support\Rupiah;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\Setting;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -59,6 +61,9 @@ class RecordPaymentAction extends Action
                     ->label('Paid at')
                     ->maxDate(now())
                     ->required(),
+                PrivateUpload::make('proof_path', Payment::PROOF_DIRECTORY)
+                    ->label('Transfer proof')
+                    ->helperText(fn (): string => 'Optional. Photo or screenshot (JPG, PNG, WebP), up to '.PrivateUpload::maxFileSizeLabel().'.'),
                 Textarea::make('notes')
                     ->label('Notes')
                     ->placeholder('Example: transfer from Budi\'s account'),
@@ -71,6 +76,7 @@ class RecordPaymentAction extends Action
                         $data['method'] instanceof PaymentMethod ? $data['method'] : PaymentMethod::from($data['method']),
                         CarbonImmutable::parse($data['paid_at']),
                         $data['notes'] ?? null,
+                        $data['proof_path'] ?? null,
                     );
                 } catch (InvoiceException $exception) {
                     Notification::make()->danger()->title($exception->getMessage())->send();

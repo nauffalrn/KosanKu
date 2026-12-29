@@ -86,6 +86,8 @@ salah catat dikoreksi dengan pencatatan baru. Ini praktik umum di sistem
 keuangan supaya jejak audit utuh. Apakah cicilan diizinkan diatur oleh
 `settings.allow_partial_payment`.
 
+`payments.proof_path` menyimpan path foto bukti transfer (opsional) di disk privat.
+
 Status tagihan (`unpaid`, `partially_paid`, `paid`) diperbarui di dalam
 transaksi yang sama dengan pencatatan pembayaran.
 
@@ -113,6 +115,10 @@ Status: `open` (Baru) → `in_progress` (Dikerjakan) → `resolved` (Selesai), d
 bisa dibuka lagi. Perpindahan status hanya lewat method di model `Ticket`
 (`start`, `resolve`, `reopen`); kolom `status` tidak bisa diisi lewat form.
 Menyelesaikan keluhan wajib menyertakan catatan penyelesaian.
+
+Foto bukti disimpan di disk privat; kolom `attachments` (JSON) hanya berisi
+daftar path-nya. File dibuka lewat URL bertanda tangan yang kedaluwarsa, karena isinya
+bisa memperlihatkan kamar penyewa. Bukti bersifat opsional.
 
 ## Yang sengaja belum dibuat (YAGNI)
 

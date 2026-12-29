@@ -26,8 +26,9 @@ class RecordPayment
         PaymentMethod $method,
         CarbonInterface $paidAt,
         ?string $notes = null,
+        ?string $proofPath = null,
     ): Payment {
-        return DB::transaction(function () use ($invoice, $amount, $method, $paidAt, $notes): Payment {
+        return DB::transaction(function () use ($invoice, $amount, $method, $paidAt, $notes, $proofPath): Payment {
             // Kunci tagihan supaya dua pembayaran bersamaan tidak membuat total melebihi tagihan.
             $invoice = Invoice::query()->lockForUpdate()->findOrFail($invoice->getKey());
 
@@ -50,6 +51,7 @@ class RecordPayment
                 'method' => $method,
                 'paid_at' => $paidAt,
                 'notes' => $notes,
+                'proof_path' => $proofPath,
             ]);
 
             $invoice->update([

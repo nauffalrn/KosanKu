@@ -13,8 +13,12 @@ use App\Models\Lease;
 use App\Models\Room;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\PrivateFile;
 use Filament\Actions\DeleteAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -117,5 +121,77 @@ class TicketResourceTest extends TestCase
 
         Livewire::test(EditRoom::class, ['record' => $ticket->room->getRouteKey()])
             ->assertActionHidden(DeleteAction::class);
+    }
+
+    public function test_admin_can_attach_photo_evidence(): void
+    {
+        Storage::fake(PrivateFile::DISK);
+
+        Livewire::test(CreateTicket::class)
+            ->fillForm([
+                'room_id' => Room::factory()->create()->id,
+                'title' => 'Keran bocor',
+                'attachments' => [
+                    UploadedFile::fake()->image('keran.jpg'),
+                    UploadedFile::fake()->image('lantai.png'),
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $ticket = Ticket::query()->sole();
+        $this->assertCount(2, $ticket->attachments);
+        Storage::disk(PrivateFile::DISK)->assertExists($ticket->attachments);
+
+        $this->get(TicketResource::getUrl('view', ['record' => $ticket]))
+            ->assertOk()
+            ->assertSee('Photo evidence 1')
+            ->assertSee('Photo evidence 2');
+    }
+
+    public function test_evidence_must_be_a_photo(): void
+    {
+        Storage::fake(PrivateFile::DISK);
+        $room = Room::factory()->create();
+
+        foreach (['laporan.pdf' => 'application/pdf', 'keran.mp4' => 'video/mp4'] as $name => $mimeType) {
+            Livewire::test(CreateTicket::class)
+                ->fillForm([
+                    'room_id' => $room->id,
+                    'title' => 'Keran bocor',
+                    'attachments' => [UploadedFile::fake()->create($name, 10, $mimeType)],
+                ])
+                ->call('create')
+                ->assertHasFormErrors(['attachments']);
+        }
+    }
+
+    public function test_removed_evidence_is_deleted_from_disk(): void
+    {
+        $disk = Storage::fake(PrivateFile::DISK);
+        $disk->put('ticket-attachments/a.jpg', 'a');
+        $disk->put('ticket-attachments/b.jpg', 'b');
+        $ticket = Ticket::factory()->create(['attachments' => ['ticket-attachments/a.jpg', 'ticket-attachments/b.jpg']]);
+
+        $ticket->update(['attachments' => ['ticket-attachments/b.jpg']]);
+
+        $disk->assertMissing('ticket-attachments/a.jpg');
+        $disk->assertExists('ticket-attachments/b.jpg');
+    }
+
+    public function test_evidence_is_private(): void
+    {
+        $disk = Storage::disk(PrivateFile::DISK);
+        $path = Ticket::ATTACHMENT_DIRECTORY.'/test-'.Str::uuid().'.jpg';
+        $disk->put($path, '0123456789');
+
+        try {
+            $url = Ticket::factory()->create(['attachments' => [$path]])->attachmentUrls()[0];
+
+            $this->get(strtok($url, '?'))->assertForbidden();
+            $this->get($url)->assertOk();
+        } finally {
+            $disk->delete($path);
+        }
     }
 }

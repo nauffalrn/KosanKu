@@ -90,6 +90,18 @@ Seeder hanya untuk development. Di production, buat admin dengan
 `APP_KEY` production di tempat aman. Jika hilang, data terenkripsi tidak bisa
 dibuka lagi.
 
+### Batas ukuran upload (foto keluhan dan bukti transfer)
+
+Aplikasi menerima file sampai 10 MB, tetapi PHP bawaan hanya mengizinkan 2 MB.
+Form selalu menampilkan batas yang sedang berlaku. Untuk menaikkannya,
+buka file yang ditunjukkan `php --ini`, ubah dua baris ini, lalu jalankan ulang
+`php artisan serve`:
+
+```ini
+upload_max_filesize = 10M
+post_max_size = 55M
+```
+
 ### Menjalankan test
 
 Test memakai database PostgreSQL terpisah bernama `kosanku_test`. Buat sekali saja:
@@ -130,6 +142,7 @@ Aturan tagihan:
 - Tagihan pertama berisi sewa + deposit. Biaya lain (listrik, denda) ditambahkan
   lewat "Edit items" selama tagihan belum dibayar.
 - Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Settings.
+- Foto bukti transfer bisa dilampirkan saat mencatat pembayaran.
 
 ---
 

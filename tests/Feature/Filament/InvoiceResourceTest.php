@@ -15,7 +15,10 @@ use App\Filament\Resources\Leases\Pages\ViewLease;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\User;
+use App\Support\PrivateFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -129,5 +132,22 @@ class InvoiceResourceTest extends TestCase
         $lease = Lease::factory()->create(['price_per_period' => $rent, 'deposit_amount' => 0]);
 
         return app(GenerateNextInvoice::class)->handle($lease);
+    }
+
+    public function test_transfer_proof_is_stored_with_the_payment_and_shown_on_the_invoice(): void
+    {
+        Storage::fake(PrivateFile::DISK);
+        $invoice = $this->createInvoice();
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('recordPayment', data: ['proof_path' => [UploadedFile::fake()->image('transfer.jpg')]])
+            ->assertHasNoActionErrors()
+            // Tagihan sudah lunas, jadi tombolnya hilang tanpa memuat ulang halaman.
+            ->assertActionHidden('recordPayment');
+
+        $path = $invoice->payments()->sole()->proof_path;
+        $this->assertStringStartsWith('payment-proofs/', $path);
+        Storage::disk(PrivateFile::DISK)->assertExists($path);
+        $this->get(InvoiceResource::getUrl('view', ['record' => $invoice]))->assertOk()->assertSee($path);
     }
 }

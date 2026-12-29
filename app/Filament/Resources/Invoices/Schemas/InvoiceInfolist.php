@@ -4,6 +4,9 @@ namespace App\Filament\Resources\Invoices\Schemas;
 
 use App\Filament\Support\Rupiah;
 use App\Models\Invoice;
+use App\Models\Payment;
+use App\Support\PrivateFile;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -70,12 +73,22 @@ class InvoiceInfolist
                                 TableColumn::make('Date'),
                                 TableColumn::make('Method'),
                                 TableColumn::make('Amount'),
+                                TableColumn::make('Transfer proof'),
                                 TableColumn::make('Notes'),
                             ])
                             ->schema([
                                 TextEntry::make('paid_at')->label('Date')->dateTime(),
                                 TextEntry::make('method'),
                                 Rupiah::entry('amount'),
+                                ImageEntry::make('proof_path')
+                                    ->label('Transfer proof')
+                                    ->disk(PrivateFile::DISK)
+                                    ->visibility('private')
+                                    ->imageHeight(48)
+                                    ->url(fn (Payment $record): ?string => $record->proof_path ? PrivateFile::temporaryUrl($record->proof_path) : null)
+                                    ->openUrlInNewTab()
+                                    ->extraImgAttributes(['alt' => 'Transfer proof'])
+                                    ->placeholder('-'),
                                 TextEntry::make('notes')->placeholder('-'),
                             ]),
                     ]),

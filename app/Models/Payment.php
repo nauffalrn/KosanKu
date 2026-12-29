@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['invoice_id', 'amount', 'method', 'paid_at', 'notes'])]
+#[Fillable(['invoice_id', 'amount', 'method', 'paid_at', 'notes', 'proof_path'])]
 class Payment extends Model
 {
+    public const PROOF_DIRECTORY = 'payment-proofs';
+
     use HasUuids;
 
     protected function casts(): array

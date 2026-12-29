@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Tickets\Schemas;
 
 use App\Enums\TicketPriority;
+use App\Filament\Support\PrivateUpload;
 use App\Models\Room;
+use App\Models\Ticket;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -13,6 +15,8 @@ use Filament\Schemas\Schema;
 
 class TicketForm
 {
+    private const MAX_FILES = 5;
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -43,6 +47,13 @@ class TicketForm
                 Textarea::make('description')
                     ->label('Details')
                     ->rows(4)
+                    ->columnSpanFull(),
+                PrivateUpload::make('attachments', Ticket::ATTACHMENT_DIRECTORY)
+                    ->label('Photo evidence')
+                    ->helperText(fn (): string => 'Up to '.self::MAX_FILES.' photos (JPG, PNG, WebP), each up to '.PrivateUpload::maxFileSizeLabel().'.')
+                    ->multiple()
+                    ->appendFiles()
+                    ->maxFiles(self::MAX_FILES)
                     ->columnSpanFull(),
                 ToggleButtons::make('priority')
                     ->label('Priority')
