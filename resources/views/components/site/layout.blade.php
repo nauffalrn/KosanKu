@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | {{ config('app.name') }}</title>
     <meta name="description" content="{{ $description }}">
+    {{ $head ?? '' }}
     <link rel="icon" href="{{ asset('images/icon.svg') }}">
     <link rel="stylesheet" href="{{ asset('fonts/app/plus-jakarta-sans/index.css') }}">
     <link rel="stylesheet" href="{{ FilamentAsset::getStyleHref('site') }}">

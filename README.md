@@ -6,6 +6,7 @@ tagihan, pembayaran, dan keluhan. Hanya pemilik kos (admin) yang perlu login:
 | Alamat | Untuk siapa | Isi |
 |---|---|---|
 | `/admin` | Pemilik kos | Mengelola semua data. |
+| `/complaints` | Penyewa | Form keluhan, dibuka dari QR di area kos. Tanpa login. |
 | `/` | Calon penyewa | Daftar kamar kosong dan tombol tanya lewat WhatsApp. Tanpa login. |
 
 ---
@@ -128,6 +129,18 @@ php artisan test
 
 ---
 
+## Keluhan lewat QR
+
+1. Di menu Complaints, klik "Print QR poster", cetak, lalu tempel di area kos.
+2. Penyewa memindai QR dan mengisi nomor kamar, nomor HP, dan masalahnya (boleh dengan foto).
+3. Kiriman hanya diterima jika nomor kamar dan nomor HP cocok dengan penyewa yang sedang
+   menyewa kamar itu. Jumlah percobaan dibatasi per menit dan per jam.
+
+Halaman ini sengaja tidak ditautkan dari halaman publik dan tidak masuk mesin pencari.
+
+QR berisi alamat aplikasi saat poster diunduh. Unduh poster dari alamat production,
+bukan dari `localhost`, karena HP penyewa tidak bisa membuka `localhost`.
+
 ## Biaya keluhan
 
 Saat menyelesaikan keluhan, admin mengisi biaya perbaikan (0 jika tidak ada) dan siapa
@@ -200,6 +213,6 @@ Aturan tagihan:
 - [x] Kontrak sewa (buat kontrak, akhiri kontrak, status kamar otomatis)
 - [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
-- [x] Keluhan penyewa beserta biaya perbaikannya
+- [x] Keluhan penyewa lewat QR, beserta biaya perbaikannya
 - [x] Halaman publik kamar kosong
 - [ ] Public API dan webhook, lihat [`docs/roadmap.md`](docs/roadmap.md)

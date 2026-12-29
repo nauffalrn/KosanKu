@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "220e80b56062911c756f75788240aa33",
+    "content-hash": "9a0079266c61676b083bea3a7b9b6cdc",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -446,7 +446,8 @@
                     "type": "Ko-Fi"
                 }
             ],
-            "time": "2025-11-23T23:51:44+00:00"
+            "time": "2025-11-23T23:51:44+00:00",
+            "published-time": "2025-11-24T13:05:56+00:00"
         },
         {
             "name": "chillerlan/php-settings-container",

@@ -109,8 +109,9 @@ jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
 
 ### 9. Keluhan (`tickets`)
 
-Penyewa belum punya akun, jadi keluhan (biasanya lewat WhatsApp) dicatat oleh
-admin. Keluhan selalu tentang satu kamar, karena riwayat perbaikan melekat ke
+Keluhan diisi penyewa lewat QR di area kos, atau dicatat admin. Penyewa tidak punya akun:
+pengirim dikenali dari nomor kamar dan nomor HP yang harus cocok dengan kontrak aktif.
+QR-nya sendiri tidak rahasia, karena siapa pun yang lewat bisa memotretnya. Keluhan selalu tentang satu kamar, karena riwayat perbaikan melekat ke
 kamar, bukan ke orang. Pelapor opsional dan otomatis jadi `NULL` jika data
 penyewanya dihapus.
 
@@ -155,7 +156,7 @@ kolom itu dikosongkan dan biayanya ikut tagihan berikutnya.
 |---|---|
 | Diskon | Saat benar-benar dibutuhkan; bisa sebagai `kind` baru di `invoice_items`. |
 | Tarif per kamar untuk mingguan/tahunan (`room_rates`) | Jika admin sering menyewakan non-bulanan dengan harga tetap. |
-| Akun login penyewa | Bersama modul autentikasi. |
+| Akun login penyewa | Jika penyewa perlu melihat tagihannya sendiri. Untuk keluhan, nomor kamar + HP sudah cukup. |
 | Pengeluaran selain perbaikan (gaji, listrik umum) | Jika pemilik ingin laporan laba lengkap; buat tabel `expenses`. |
 
 ## Catatan implementasi Laravel

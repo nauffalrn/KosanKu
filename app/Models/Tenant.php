@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\LeaseStatus;
+use App\Support\PhoneNumber;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,5 +48,18 @@ class Tenant extends Model
     public function activeLeases(): HasMany
     {
         return $this->leases()->where('status', LeaseStatus::Active);
+    }
+
+    /**
+     * Cari nomor HP tanpa membedakan awalan 08..., 628..., dan +628..., serta spasi atau tanda hubung.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withPhone(Builder $query, string $phone): void
+    {
+        $international = PhoneNumber::international($phone);
+
+        $query->whereIn('phone', ["+{$international}", preg_replace('/^62/', '0', $international)]);
     }
 }

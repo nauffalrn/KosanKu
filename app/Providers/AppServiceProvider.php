@@ -11,7 +11,11 @@ use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -25,6 +29,22 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureFilamentDateFormats();
         $this->configureFilamentTables();
+        $this->limitComplaints();
+    }
+
+    /**
+     * Form keluhan terbuka tanpa login. Batas ini mencegah spam dan tebak-tebakan nomor HP,
+     * tetapi cukup longgar untuk beberapa penghuni di wifi yang sama.
+     */
+    private function limitComplaints(): void
+    {
+        $response = fn (): RedirectResponse => redirect()->route('complaints.create')
+            ->withErrors(['phone' => 'Too many attempts. Please try again later.']);
+
+        RateLimiter::for('complaints', fn (Request $request): array => [
+            Limit::perMinute(5)->by("minute:{$request->ip()}")->response($response),
+            Limit::perHour(30)->by("hour:{$request->ip()}")->response($response),
+        ]);
     }
 
     /**

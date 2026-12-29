@@ -25,6 +25,11 @@ class TicketException extends DomainException
         return new self('This cost is on an invoice that already has a payment.');
     }
 
+    public static function reporterNotRecognised(): self
+    {
+        return new self('The room and phone number do not match. Use the number you gave to the owner.');
+    }
+
     public static function resolutionRequired(): self
     {
         return new self('A resolution note is required.');
