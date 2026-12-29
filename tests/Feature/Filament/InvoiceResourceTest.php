@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\Invoices\GenerateNextInvoice;
 use App\Actions\Invoices\RecordPayment;
+use App\Actions\Invoices\RenderInvoicePdf;
 use App\Enums\InvoiceItemKind;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
@@ -15,6 +16,7 @@ use App\Filament\Resources\Leases\Pages\ViewLease;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\User;
+use App\Support\Money;
 use App\Support\PrivateFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -132,6 +134,45 @@ class InvoiceResourceTest extends TestCase
         $lease = Lease::factory()->create(['price_per_period' => $rent, 'deposit_amount' => 0]);
 
         return app(GenerateNextInvoice::class)->handle($lease);
+    }
+
+    public function test_admin_can_download_the_invoice_pdf(): void
+    {
+        $invoice = $this->createInvoice();
+        $filename = app(RenderInvoicePdf::class)->filename($invoice);
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('downloadPdf')
+            ->assertFileDownloaded($filename);
+        Livewire::test(ListInvoices::class)
+            ->callTableAction('downloadPdf', $invoice)
+            ->assertFileDownloaded($filename);
+    }
+
+    public function test_invoice_pdf_shows_what_is_still_owed(): void
+    {
+        $invoice = $this->createInvoice();
+        $total = $invoice->totalAmount();
+        $this->travelTo($invoice->due_date);
+        app(RecordPayment::class)->handle($invoice, 100_000, PaymentMethod::Cash, now());
+        $invoice = $invoice->fresh();
+
+        $this->assertStringStartsWith('%PDF', app(RenderInvoicePdf::class)->handle($invoice));
+        $this->view('pdf.invoice', ['invoice' => $invoice, 'font' => 'Helvetica'])
+            ->assertSee($invoice->lease->tenant->full_name)
+            ->assertSee('Partially paid')
+            ->assertSeeInOrder(['Total', Money::rupiah($total), '-Rp 100.000', 'Amount due', Money::rupiah($total - 100_000)]);
+
+        $this->travel(1)->days();
+        $this->view('pdf.invoice', ['invoice' => $invoice, 'font' => 'Helvetica'])->assertSee('Overdue')->assertSee('Was due on');
+    }
+
+    public function test_void_invoice_cannot_be_downloaded(): void
+    {
+        $invoice = $this->createInvoice();
+        $invoice->update(['status' => InvoiceStatus::Void]);
+
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])->assertActionHidden('downloadPdf');
     }
 
     public function test_transfer_proof_is_stored_with_the_payment_and_shown_on_the_invoice(): void

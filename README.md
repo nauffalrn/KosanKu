@@ -151,6 +151,7 @@ Aturan tagihan:
   lewat "Edit items" selama tagihan belum dibayar.
 - Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Settings.
 - Foto bukti transfer bisa dilampirkan saat mencatat pembayaran.
+- Surat tagihan (PDF) bisa diunduh dari halaman atau tabel tagihan. Tagihan batal tidak bisa diunduh.
 
 ---
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Invoices\Tables;
 
+use App\Filament\Resources\Invoices\Actions\DownloadInvoiceAction;
 use App\Filament\Support\Rupiah;
 use App\Models\Invoice;
 use Filament\Actions\ViewAction;
@@ -50,6 +51,7 @@ class InvoicesTable
                     ->badge(),
             ])
             ->recordActions([
+                DownloadInvoiceAction::make()->label('PDF'),
                 ViewAction::make(),
             ]);
     }

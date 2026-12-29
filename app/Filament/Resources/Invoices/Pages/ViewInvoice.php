@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Invoices\Pages;
 use App\Actions\Invoices\VoidInvoice;
 use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
+use App\Filament\Resources\Invoices\Actions\DownloadInvoiceAction;
 use App\Filament\Resources\Invoices\Actions\RecordPaymentAction;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Invoice;
@@ -22,6 +23,7 @@ class ViewInvoice extends ViewRecord
     {
         return [
             RecordPaymentAction::make(),
+            DownloadInvoiceAction::make(),
             EditAction::make()->label('Edit items'),
             Action::make('void')
                 ->label('Void invoice')
