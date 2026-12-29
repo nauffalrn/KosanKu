@@ -83,6 +83,11 @@ Buka http://localhost:8000. Login dengan akun dari seeder:
 - Email: `admin@kosanku.test`
 - Password: `password`
 
+Seeder mengisi 3 bulan operasional kos: 24 kamar, 24 penyewa, sekitar 75 tagihan
+beserta pembayarannya, dan 24 keluhan (sebagian dengan foto contoh). Listrik di data
+contoh tidak termasuk sewa dan tidak ditagihkan: penyewa membayarnya sendiri. Nomor
+WhatsApp contoh sengaja tidak valid supaya tidak pernah milik orang sungguhan.
+
 Seeder hanya untuk development. Di production, buat admin dengan
 `php artisan make:filament-user`.
 
