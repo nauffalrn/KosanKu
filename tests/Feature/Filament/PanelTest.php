@@ -46,6 +46,14 @@ class PanelTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_panel_shows_the_brand_logo(): void
+    {
+        foreach (['logo.svg', 'logo-white.svg', 'icon.svg'] as $file) {
+            $this->assertFileExists(public_path("images/{$file}"));
+            $this->get(LeaseResource::getUrl('index'))->assertSee("images/{$file}");
+        }
+    }
+
     public function test_page_titles_do_not_repeat_the_operation(): void
     {
         $lease = Lease::factory()->create();

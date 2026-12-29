@@ -30,7 +30,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('KosanKu')
+            ->brandName(config('app.name'))
+            ->brandLogo(fn (): string => asset('images/logo.svg'))
+            ->darkModeBrandLogo(fn (): string => asset('images/logo-white.svg'))
+            ->brandLogoHeight('1.75rem')
+            ->favicon(fn (): string => asset('images/icon.svg'))
             ->globalSearch(false)
             ->sidebarWidth('14rem')
             ->userMenuItems([

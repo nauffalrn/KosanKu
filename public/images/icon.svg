@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+    <title>Biliku</title>
+    <rect width="64" height="64" rx="15" fill="#0f4f49"/>
+    <path fill="#ffffff" transform="translate(7.5 8)" d="M11 4L15 4C16.66 4 18 5.34 18 7L18 16L32 16C36.97 16 41 20.03 41 25L41 35C41 39.97 36.97 44 32 44L11 44C9.34 44 8 42.66 8 41L8 7C8 5.34 9.34 4 11 4ZM18 37.5L32 37.5L32 30C32 26.13 28.87 23 25 23C21.13 23 18 26.13 18 30Z"/>
+</svg>

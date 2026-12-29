@@ -1,4 +1,4 @@
-# Model Data Kosanku
+# Model Data Biliku
 
 Dokumen ini menjelaskan tabel inti dan alasan di balik setiap keputusan desain.
 Skemanya ada di `database/migrations/`, dan constraint pentingnya diuji di

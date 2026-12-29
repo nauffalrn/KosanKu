@@ -1,4 +1,4 @@
-# KosanKu
+# Biliku
 
 Aplikasi manajemen kos untuk pemilik kos: kamar, penyewa, kontrak sewa,
 tagihan, dan pembayaran. Antarmukanya berupa panel admin berbasis web.

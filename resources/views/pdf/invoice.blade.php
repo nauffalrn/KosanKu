@@ -1,6 +1,9 @@
 @php
     use App\Support\Money;
 
+    // Disisipkan langsung karena Dompdf hanya boleh membaca folder font.
+    $logo = 'data:image/svg+xml;base64,'.base64_encode(file_get_contents(public_path('images/logo-white.svg')));
+
     $lease = $invoice->lease;
     $outstanding = $invoice->outstandingAmount();
     $isPaid = $outstanding === 0;
@@ -29,7 +32,7 @@
         .band { margin-top: -18mm; padding: 15mm 20mm 13mm; background: #0f4f49; color: #ffffff; }
         .band .label { color: #b9d8d3; font-size: 10pt; }
         .masthead td { vertical-align: middle; }
-        .brand { font-size: 13pt; font-weight: bold; }
+        .logo { height: 9mm; }
         h1 { margin: 0; font-size: 13pt; font-weight: normal; }
         .amount { margin-top: 13mm; }
         .amount td { vertical-align: bottom; }
@@ -59,7 +62,7 @@
     <div class="band">
         <table class="masthead">
             <tr>
-                <td class="brand">{{ config('app.name') }}</td>
+                <td><img class="logo" src="{{ $logo }}" alt="{{ config('app.name') }}"></td>
                 <td class="right"><h1>Invoice</h1></td>
             </tr>
         </table>
