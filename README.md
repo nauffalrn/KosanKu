@@ -1,7 +1,12 @@
 # Biliku
 
 Aplikasi manajemen kos untuk pemilik kos: kamar, penyewa, kontrak sewa,
-tagihan, pembayaran, dan keluhan. Antarmukanya berupa panel admin berbasis web.
+tagihan, pembayaran, dan keluhan. Hanya pemilik kos (admin) yang perlu login:
+
+| Alamat | Untuk siapa | Isi |
+|---|---|---|
+| `/admin` | Pemilik kos | Mengelola semua data. |
+| `/` | Calon penyewa | Daftar kamar kosong dan tombol tanya lewat WhatsApp. Tanpa login. |
 
 ---
 
@@ -179,7 +184,7 @@ Aturan tagihan:
 |---|---|
 | `php artisan test` | Jalankan semua test |
 | `vendor/bin/pint` | Rapikan format kode |
-| `php artisan filament:assets` | Terbitkan ulang CSS setelah mengubah `resources/css/filament.css` |
+| `php artisan filament:assets` | Terbitkan ulang CSS setelah mengubah file di `resources/css` |
 | `php artisan migrate` | Jalankan migration baru |
 | `php artisan migrate:fresh --seed` | Reset database development dan isi data contoh |
 | `php artisan invoices:generate` | Buat tagihan untuk periode yang akan datang |
@@ -196,4 +201,5 @@ Aturan tagihan:
 - [x] Tagihan dan pembayaran (generate tagihan per periode, cicilan, status lunas)
 - [x] Dashboard: hunian kamar, tagihan belum lunas dan jatuh tempo, pemasukan
 - [x] Keluhan penyewa beserta biaya perbaikannya
+- [x] Halaman publik kamar kosong
 - [ ] Public API dan webhook, lihat [`docs/roadmap.md`](docs/roadmap.md)

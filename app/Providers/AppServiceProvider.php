@@ -6,6 +6,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
 use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Font;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Table;
@@ -50,6 +51,9 @@ class AppServiceProvider extends ServiceProvider
 
         FilamentAsset::register([
             Css::make('kosanku', resource_path('css/filament.css')),
+            // Hanya dipakai halaman publik, jadi tidak dimuat di dalam panel.
+            Css::make('site', resource_path('css/site.css'))->loadedOnRequest(),
+            Font::make('plus-jakarta-sans', resource_path('fonts')),
         ]);
     }
 

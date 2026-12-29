@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Pengaturan kos. Tabel singleton: selalu tepat satu baris dengan id = 1.
  */
-#[Fillable(['allow_partial_payment', 'default_electricity_included', 'default_water_included', 'extra_fees', 'invoice_message'])]
+#[Fillable(['allow_partial_payment', 'default_electricity_included', 'default_water_included', 'extra_fees', 'invoice_message', 'whatsapp_number'])]
 class Setting extends Model
 {
     public const SINGLETON_ID = 1;

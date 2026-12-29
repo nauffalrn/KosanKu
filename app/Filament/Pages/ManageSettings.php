@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Actions\Invoices\ComposeInvoiceMessage;
+use App\Filament\Resources\Tenants\Schemas\TenantForm;
 use App\Filament\Support\Rupiah;
 use App\Models\Setting;
 use BackedEnum;
@@ -51,6 +52,11 @@ class ManageSettings extends Page
         return $schema
             ->statePath('data')
             ->components([
+                Section::make('Contact')
+                    ->schema([
+                        TenantForm::phoneInput('whatsapp_number', 'Your WhatsApp number')
+                            ->helperText('People who ask about a vacant room on the public page contact this number. Leave it empty to hide the button.'),
+                    ]),
                 Section::make('Payments')
                     ->schema([
                         Toggle::make('allow_partial_payment')

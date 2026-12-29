@@ -7,6 +7,8 @@ use App\Enums\LeaseStatus;
 use App\Enums\RoomStatus;
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +52,13 @@ class Room extends Model
     public function hasHistory(): bool
     {
         return $this->leases()->exists() || $this->tickets()->exists();
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function vacant(Builder $query): void
+    {
+        $query->where('status', RoomStatus::Available);
     }
 
     /** @return HasOne<Lease, $this> */

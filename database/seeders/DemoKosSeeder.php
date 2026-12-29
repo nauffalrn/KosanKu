@@ -137,7 +137,7 @@ class DemoKosSeeder extends Seeder
         $firstDay = $today->subMonthsNoOverflow(self::MONTHS);
 
         Storage::disk(PrivateFile::DISK)->deleteDirectory(self::ATTACHMENT_DIRECTORY);
-        Setting::current()->update(['extra_fees' => [
+        Setting::current()->update(['whatsapp_number' => '080012345678', 'extra_fees' => [
             ['name' => 'Waste collection', 'monthly_amount' => 25_000],
             ['name' => 'Wifi', 'monthly_amount' => 50_000],
         ]]);

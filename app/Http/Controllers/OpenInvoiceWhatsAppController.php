@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Invoices\ComposeInvoiceMessage;
 use App\Models\Invoice;
+use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -16,8 +17,6 @@ class OpenInvoiceWhatsAppController
     {
         abort_unless($invoice->isOutstanding(), 404);
 
-        $number = $invoice->lease->tenant->whatsAppNumber();
-
-        return redirect()->away("https://wa.me/{$number}?text=".rawurlencode($composeMessage->handle($invoice)));
+        return redirect()->away(PhoneNumber::whatsAppUrl($invoice->lease->tenant->phone, $composeMessage->handle($invoice)));
     }
 }

@@ -35,12 +35,6 @@ class Tenant extends Model
         ];
     }
 
-    /** Nomor untuk tautan wa.me: kode negara tanpa "+", contoh 0812... menjadi 62812... */
-    public function whatsAppNumber(): string
-    {
-        return preg_replace(['/\D/', '/^0/'], ['', '62'], $this->phone);
-    }
-
     /** @return HasMany<Lease, $this> */
     public function leases(): HasMany
     {

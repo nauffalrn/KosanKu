@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tenants\Schemas;
 
+use App\Support\PhoneNumber;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -9,9 +10,6 @@ use Filament\Schemas\Schema;
 
 class TenantForm
 {
-    /** Nomor HP Indonesia: diawali 08 atau +628, total 10-15 digit. */
-    private const PHONE_REGEX = '/^(\+62|0)8\d{8,12}$/';
-
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -45,13 +43,13 @@ class TenantForm
             ]);
     }
 
-    private static function phoneInput(string $name, string $label): TextInput
+    public static function phoneInput(string $name, string $label): TextInput
     {
         return TextInput::make($name)
             ->label($label)
             ->tel()
             ->maxLength(20)
-            ->regex(self::PHONE_REGEX)
+            ->regex(PhoneNumber::REGEX)
             ->placeholder('08xxxxxxxxxx');
     }
 }
