@@ -34,6 +34,34 @@ class ManageSettingsTest extends TestCase
         $this->assertFalse($settings->default_water_included);
     }
 
+    public function test_admin_can_add_custom_fees(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['extra_fees' => [
+                ['name' => 'Sampah', 'monthly_amount' => 25_000],
+                ['name' => 'Wifi', 'monthly_amount' => 50_000],
+            ]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals([
+            ['name' => 'Sampah', 'monthly_amount' => 25_000],
+            ['name' => 'Wifi', 'monthly_amount' => 50_000],
+        ], Setting::current()->extra_fees);
+    }
+
+    public function test_custom_fee_requires_a_name_and_amount(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['extra_fees' => [['name' => '', 'monthly_amount' => null]]])
+            ->call('save')
+            ->assertHasFormErrors(['extra_fees.0.name' => 'required', 'extra_fees.0.monthly_amount' => 'required']);
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/admin/settings')->assertRedirect('/admin/login');

@@ -7,12 +7,13 @@ use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
 use App\Models\Invoice;
 use App\Models\Lease;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Membuat tagihan untuk periode berikutnya dari sebuah kontrak.
- * Isinya sewa, ditambah deposit pada tagihan pertama.
- * Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
+ * Isinya sewa, biaya tambahan dari pengaturan kos (sampah, wifi, dll.),
+ * dan deposit pada tagihan pertama. Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
  */
 class GenerateNextInvoice
 {
@@ -47,6 +48,8 @@ class GenerateNextInvoice
                 'amount' => $lease->price_per_period,
             ]);
 
+            $this->addExtraFees($invoice, $lease);
+
             if ($isFirstInvoice && $lease->deposit_amount > 0) {
                 $invoice->items()->create([
                     'kind' => InvoiceItemKind::Deposit,
@@ -57,5 +60,22 @@ class GenerateNextInvoice
 
             return $invoice;
         });
+    }
+
+    /**
+     * Nama dan nominal disalin ke rincian tagihan, jadi mengubah pengaturan
+     * tidak mengubah tagihan yang sudah dibuat.
+     */
+    private function addExtraFees(Invoice $invoice, Lease $lease): void
+    {
+        $months = $lease->billing_unit->inMonths($lease->billing_interval);
+
+        foreach (Setting::current()->extra_fees as $fee) {
+            $invoice->items()->create([
+                'kind' => InvoiceItemKind::Other,
+                'description' => $fee['name'],
+                'amount' => (int) round($fee['monthly_amount'] * $months),
+            ]);
+        }
     }
 }

@@ -139,7 +139,10 @@ Aturan tagihan:
 - Jatuh tempo = awal periode (sewa dibayar di muka), mengikuti tanggal mulai kontrak.
 - Kontrak yang mulai tanggal 29–31 ditagih di tanggal terakhir untuk bulan yang
   lebih pendek, lalu kembali ke tanggal aslinya (31 Jan, 28 Feb, 31 Mar).
-- Tagihan pertama berisi sewa + deposit. Biaya lain (listrik, denda) ditambahkan
+- Tagihan pertama berisi sewa + deposit.
+- Biaya tambahan rutin (sampah, wifi, dll.) diatur di Settings dan otomatis masuk
+  ke setiap tagihan baru.
+- Biaya yang berubah-ubah (listrik, denda) ditambahkan
   lewat "Edit items" selama tagihan belum dibayar.
 - Pembayaran tidak bisa diubah atau dihapus. Cicilan bisa dimatikan di Settings.
 - Foto bukti transfer bisa dilampirkan saat mencatat pembayaran.

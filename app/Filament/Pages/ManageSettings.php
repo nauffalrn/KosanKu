@@ -2,9 +2,13 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\Rupiah;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -49,6 +53,33 @@ class ManageSettings extends Page
                     ->schema([
                         Toggle::make('allow_partial_payment')
                             ->label('Allow partial payments'),
+                    ]),
+                Section::make('Extra fees')
+                    ->description('Added to every new invoice automatically, such as waste collection, wifi, or security. Existing invoices do not change.')
+                    ->schema([
+                        Repeater::make('extra_fees')
+                            ->hiddenLabel()
+                            ->table([
+                                TableColumn::make('Fee name'),
+                                TableColumn::make('Amount per month'),
+                            ])
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Fee name')
+                                    ->placeholder('Example: Waste collection')
+                                    ->maxLength(100)
+                                    ->distinct()
+                                    ->required(),
+                                Rupiah::input('monthly_amount')
+                                    ->label('Amount per month')
+                                    ->placeholder('25.000')
+                                    ->minValue(1_000)
+                                    ->required(),
+                            ])
+                            ->defaultItems(0)
+                            ->addActionLabel('Add fee')
+                            ->reorderable(false)
+                            ->helperText('For leases that are not billed monthly, the amount follows the cycle length. Example: Rp 25.000 per month becomes Rp 75.000 on a 3-month invoice.'),
                     ]),
                 Section::make('New lease defaults')
                     ->description('Only used when creating a new lease. Existing leases do not change.')

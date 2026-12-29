@@ -120,6 +120,17 @@ Foto bukti disimpan di disk privat; kolom `attachments` (JSON) hanya berisi
 daftar path-nya. File dibuka lewat URL bertanda tangan yang kedaluwarsa, karena isinya
 bisa memperlihatkan kamar penyewa. Bukti bersifat opsional.
 
+### 10. Biaya tambahan (`settings.extra_fees`)
+
+Admin bisa menambah biaya rutin sendiri (sampah, wifi, keamanan) dengan nominal per bulan.
+Saat tagihan dibuat, tiap biaya disalin ke `invoice_items` dengan `kind = other`, jadi
+mengubah pengaturan tidak mengubah tagihan lama. Untuk siklus lain nominalnya disesuaikan:
+tiap 3 bulan × 3, tahunan × 12, mingguan × 12/52 (dibulatkan ke rupiah).
+
+Disimpan sebagai JSON, bukan tabel sendiri, karena daftarnya pendek, selalu dibaca utuh,
+dan tidak direferensikan tabel lain. Jika nanti ada biaya khusus per kontrak, pindahkan
+ke tabel `fees`.
+
 ## Yang sengaja belum dibuat (YAGNI)
 
 | Fitur | Kapan ditambahkan |

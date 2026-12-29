@@ -3,10 +3,12 @@
 namespace Tests\Feature\Invoices;
 
 use App\Actions\Invoices\GenerateNextInvoice;
+use App\Enums\BillingUnit;
 use App\Enums\InvoiceItemKind;
 use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
 use App\Models\Lease;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -76,5 +78,36 @@ class GenerateNextInvoiceTest extends TestCase
         $this->expectException(InvoiceException::class);
 
         $action->handle($lease);
+    }
+
+    public function test_custom_fees_are_added_and_scaled_to_the_billing_cycle(): void
+    {
+        Setting::current()->update(['extra_fees' => [['name' => 'Sampah', 'monthly_amount' => 26_000]]]);
+
+        $cases = [
+            [BillingUnit::Month, 1, 26_000],
+            [BillingUnit::Month, 3, 78_000],
+            [BillingUnit::Year, 1, 312_000],
+            [BillingUnit::Week, 1, 6_000],
+        ];
+
+        foreach ($cases as [$unit, $interval, $expected]) {
+            $lease = Lease::factory()->create(['billing_unit' => $unit, 'billing_interval' => $interval]);
+            $fee = app(GenerateNextInvoice::class)->handle($lease)->items()->where('kind', InvoiceItemKind::Other)->sole();
+
+            $this->assertSame('Sampah', $fee->description);
+            $this->assertSame($expected, $fee->amount);
+        }
+    }
+
+    public function test_changing_custom_fees_does_not_change_existing_invoices(): void
+    {
+        Setting::current()->update(['extra_fees' => [['name' => 'Sampah', 'monthly_amount' => 25_000]]]);
+        $invoice = app(GenerateNextInvoice::class)->handle(Lease::factory()->create());
+        $total = $invoice->totalAmount();
+
+        Setting::current()->update(['extra_fees' => []]);
+
+        $this->assertSame($total, $invoice->fresh()->totalAmount());
     }
 }
