@@ -154,11 +154,12 @@ bukan dari `localhost`, karena HP penyewa tidak bisa membuka `localhost`.
 
 ## Biaya keluhan
 
-Saat menyelesaikan keluhan, admin mengisi biaya perbaikan (0 jika tidak ada) dan siapa
-yang menanggungnya:
+Saat menyelesaikan keluhan, admin mengisi biaya perbaikan (0 jika tidak ada). Jika ada biaya,
+admin wajib memilih siapa yang membayar, sesuai penyebab kerusakannya:
 
-- **Owner**: dicatat sebagai pengeluaran.
-- **Tenant**: dicatat sebagai pengeluaran dan ditambahkan ke tagihan penyewa yang belum
+- **Owner**: rusak karena usia atau bukan kesalahan penyewa. Dicatat sebagai pengeluaran, dan
+  penyewa tidak ditagih.
+- **Tenant**: rusak karena kesalahan penyewa. Dicatat sebagai pengeluaran dan ditambahkan ke tagihan penyewa yang belum
   dibayar. Jika tidak ada, biaya masuk ke tagihan berikutnya. Saat penyewa membayar, uangnya
   tercatat sebagai pemasukan, jadi hasil akhirnya nol bagi pemilik.
 

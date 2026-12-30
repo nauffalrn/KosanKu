@@ -120,6 +120,25 @@ class TicketResourceTest extends TestCase
         $this->assertModelMissing($cost);
     }
 
+    public function test_admin_must_choose_who_pays_when_there_is_a_cost(): void
+    {
+        $lease = Lease::factory()->create();
+        $ticket = Ticket::factory()->create(['room_id' => $lease->room_id, 'tenant_id' => $lease->tenant_id]);
+
+        Livewire::test(ViewTicket::class, ['record' => $ticket->getRouteKey()])
+            ->mountAction('resolve')
+            ->assertFormFieldHidden('bearer')
+            ->fillForm(['resolution' => 'Remote diganti', 'cost' => '90.000'])
+            ->assertFormFieldVisible('bearer')
+            ->callMountedAction()
+            ->assertHasActionErrors(['bearer' => 'required'])
+            ->fillForm(['bearer' => CostBearer::Owner->value])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(CostBearer::Owner, $ticket->costs()->sole()->bearer());
+    }
+
     public function test_vacant_room_cannot_charge_a_tenant(): void
     {
         $ticket = Ticket::factory()->create();

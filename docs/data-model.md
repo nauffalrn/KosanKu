@@ -152,6 +152,9 @@ diganti saat tombolnya diklik, jadi nominalnya selalu sisa tagihan terbaru.
 Tabel sendiri, bukan kolom di `tickets`, karena keluhan yang dibuka lagi bisa menimbulkan
 biaya kedua. Bulan pengeluaran mengikuti `created_at`, yaitu saat keluhan diselesaikan.
 
+Pemilik kos memutuskan penanggungnya per keluhan: penyewa jika kerusakan karena kesalahannya,
+selain itu pemilik. Form tidak punya pilihan awal supaya keputusan ini tidak terlewat.
+
 Setiap biaya dihitung sebagai pengeluaran, termasuk yang ditanggung penyewa: pemilik
 membayar tukang dulu, lalu uangnya kembali lewat tagihan. `invoice_id` mencatat di tagihan
 mana biaya ditagihkan, sehingga tidak pernah ditagih dua kali. Jika tagihannya dibatalkan,

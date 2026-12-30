@@ -11,6 +11,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -41,17 +42,21 @@ class ResolveTicketAction extends Action
                     ->required(),
                 Rupiah::input('cost')
                     ->label('Repair cost')
-                    ->helperText('Leave at 0 if there was no cost.')
+                    ->helperText(fn (Ticket $record): string => $record->reporterLease() === null
+                        ? 'Leave at 0 if there was no cost. The owner pays, because the reporter is not renting this room.'
+                        : 'Leave at 0 if there was no cost. Otherwise, choose who pays.')
+                    // Pilihan "Who pays?" muncul setelah biayanya diisi.
+                    ->live(onBlur: true)
                     ->default(0)
                     ->minValue(0)
                     ->required(),
                 Radio::make('bearer')
                     ->label('Who pays?')
                     ->options(CostBearer::class)
-                    ->default(CostBearer::Owner)
+                    // Sengaja tanpa pilihan awal: pemilik harus memutuskan ini kesalahan penyewa atau bukan.
                     ->required()
                     // Tanpa penyewa aktif, biaya hanya bisa ditanggung pemilik kos.
-                    ->visible(fn (Ticket $record): bool => $record->reporterLease() !== null),
+                    ->visible(fn (Get $get, Ticket $record): bool => (int) $get('cost') > 0 && $record->reporterLease() !== null),
             ])
             ->action(function (array $data, Ticket $record, ResolveTicket $resolveTicket): void {
                 $bearer = $data['bearer'] ?? CostBearer::Owner;

@@ -6,7 +6,8 @@ use Filament\Support\Contracts\HasDescription;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Siapa yang menanggung biaya perbaikan keluhan.
+ * Siapa yang menanggung biaya perbaikan keluhan. Pemilik kos memutuskannya per keluhan:
+ * kerusakan karena kesalahan penyewa dibayar penyewa, selain itu dibayar pemilik.
  */
 enum CostBearer: string implements HasDescription, HasLabel
 {
@@ -24,8 +25,8 @@ enum CostBearer: string implements HasDescription, HasLabel
     public function getDescription(): string
     {
         return match ($this) {
-            self::Owner => 'Recorded as an expense.',
-            self::Tenant => 'Recorded as an expense and added to the tenant\'s invoice. It counts as income once the tenant pays.',
+            self::Owner => 'For normal wear, or damage the tenant did not cause. The tenant is not billed.',
+            self::Tenant => 'For damage the tenant caused. Added to their invoice, so you get the money back when they pay.',
         };
     }
 }
