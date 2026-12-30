@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Http\Controllers\OpenInvoiceWhatsAppController;
 use Filament\Actions\Action;
 use Filament\Auth\Http\Controllers\LogoutController;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -32,6 +33,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Halaman profil: ganti password dan atur verifikasi dua langkah.
+            ->profile()
+            // Wajib di production, karena password yang bocor membuka semua data penyewa.
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()],
+                isRequired: fn (): bool => app()->isProduction(),
+            )
             ->brandName(config('app.name'))
             ->brandLogo(fn (): string => asset('images/logo.svg'))
             ->darkModeBrandLogo(fn (): string => asset('images/logo-white.svg'))

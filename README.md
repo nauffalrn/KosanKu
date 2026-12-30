@@ -217,6 +217,9 @@ Aturan tagihan:
 - [ ] `composer install --no-dev --optimize-autoloader`, lalu `php artisan migrate --force`.
 - [ ] `php artisan optimize` dan `php artisan filament:optimize` setiap selesai deploy.
 - [ ] Buat admin dengan `php artisan make:filament-user` dan password yang kuat.
+- [ ] Login pertama meminta verifikasi dua langkah (wajib di production). Siapkan aplikasi
+      authenticator di HP, dan simpan kode pemulihannya di tempat aman. Di komputer sendiri fitur ini
+      opsional, lewat menu Profile.
 - [ ] Pasang cron untuk tagihan otomatis (lihat "Tagihan otomatis").
 - [ ] Backup rutin database dan folder `storage/app/private`. Simpan `APP_KEY` di tempat terpisah.
 - [ ] Jalankan `composer audit` berkala, dan segera update package yang rentan.
