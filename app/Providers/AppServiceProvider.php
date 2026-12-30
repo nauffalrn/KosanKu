@@ -39,7 +39,8 @@ class AppServiceProvider extends ServiceProvider
      */
     private function limitComplaints(): void
     {
-        $response = fn (): RedirectResponse => redirect()->route('complaints.create')
+        $response = fn (Request $request): RedirectResponse => redirect()->route('complaints.create')
+            ->withInput($request->except('photos'))
             ->withErrors(['phone' => 'Too many attempts. Please try again later.']);
 
         RateLimiter::for('complaints', fn (Request $request): array => [

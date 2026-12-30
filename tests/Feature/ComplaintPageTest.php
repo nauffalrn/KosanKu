@@ -109,7 +109,10 @@ class ComplaintPageTest extends TestCase
         }
 
         // Percobaan keenam ditolak walaupun datanya benar.
-        $this->report()->assertSessionHasErrors(['phone' => 'Too many attempts. Please try again later.']);
+        $this->report()
+            ->assertSessionHasErrors(['phone' => 'Too many attempts. Please try again later.'])
+            // Isian yang sudah diketik tidak hilang.
+            ->assertSessionHasInput('phone', '081234567890');
         $this->assertSame(0, Ticket::query()->count());
 
         $this->travel(2)->minutes();

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class TenantResourceTest extends TestCase
@@ -64,12 +65,14 @@ class TenantResourceTest extends TestCase
             ->assertHasFormErrors(['phone' => 'regex']);
     }
 
-    public function test_phone_must_be_unique(): void
+    #[TestWith(['081234567890'])]
+    #[TestWith(['+6281234567890'])]
+    public function test_phone_must_be_unique(string $phone): void
     {
         Tenant::factory()->create(['phone' => '081234567890']);
 
         Livewire::test(CreateTenant::class)
-            ->fillForm(['full_name' => 'Budi', 'phone' => '081234567890'])
+            ->fillForm(['full_name' => 'Budi', 'phone' => $phone])
             ->call('create')
             ->assertHasFormErrors(['phone' => 'unique']);
     }
@@ -80,5 +83,10 @@ class TenantResourceTest extends TestCase
             ->fillForm(['full_name' => 'Budi', 'phone' => '081234567890', 'id_card_number' => '123'])
             ->call('create')
             ->assertHasFormErrors(['id_card_number' => 'digits']);
+    }
+
+    public function test_phone_is_stored_in_one_format(): void
+    {
+        $this->assertSame('081234567890', Tenant::factory()->create(['phone' => '+6281234567890'])->fresh()->phone);
     }
 }

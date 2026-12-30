@@ -8,6 +8,7 @@ use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,16 @@ class Tenant extends Model
         ];
     }
 
+    /**
+     * Selalu disimpan sebagai 08..., supaya 0812... dan +62812... tidak menjadi dua penyewa.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function phone(): Attribute
+    {
+        return Attribute::set(fn (string $phone): string => PhoneNumber::local($phone));
+    }
+
     /** @return HasMany<Lease, $this> */
     public function leases(): HasMany
     {
@@ -58,8 +69,6 @@ class Tenant extends Model
     #[Scope]
     protected function withPhone(Builder $query, string $phone): void
     {
-        $international = PhoneNumber::international($phone);
-
-        $query->whereIn('phone', ["+{$international}", preg_replace('/^62/', '0', $international)]);
+        $query->where('phone', PhoneNumber::local($phone));
     }
 }

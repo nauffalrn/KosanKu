@@ -23,6 +23,8 @@ class TenantForm
                             ->maxLength(100),
                         self::phoneInput('phone', 'Phone number')
                             ->required()
+                            // Dicek dalam bentuk yang disimpan (08...), lihat App\Models\Tenant.
+                            ->mutateStateForValidationUsing(fn (?string $state): ?string => filled($state) ? PhoneNumber::local($state) : $state)
                             ->unique(ignoreRecord: true),
                         TextInput::make('id_card_number')
                             ->label('ID card number (NIK)')

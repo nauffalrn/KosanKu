@@ -22,11 +22,15 @@ final class PhoneNumber
         return preg_replace(['/\D/', '/^0/'], ['', '62'], $phone);
     }
 
+    /** Bentuk yang disimpan untuk penyewa: 0812..., apa pun cara menulisnya. */
+    public static function local(string $phone): string
+    {
+        return preg_replace('/^62/', '0', self::international($phone));
+    }
+
     /** Untuk dibaca manusia, contoh +6281234567890 menjadi 0812-3456-7890. */
     public static function readable(string $phone): string
     {
-        $local = preg_replace('/^62/', '0', self::international($phone));
-
-        return implode('-', str_split($local, 4));
+        return implode('-', str_split(self::local($phone), 4));
     }
 }
