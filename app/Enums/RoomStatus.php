@@ -14,9 +14,9 @@ enum RoomStatus: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Available => 'Kosong',
-            self::Occupied => 'Terisi',
-            self::Maintenance => 'Perbaikan',
+            self::Available => 'Vacant',
+            self::Occupied => 'Occupied',
+            self::Maintenance => 'Maintenance',
         };
     }
 

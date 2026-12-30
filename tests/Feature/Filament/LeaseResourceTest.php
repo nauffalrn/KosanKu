@@ -2,11 +2,15 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Actions\Invoices\GenerateNextInvoice;
+use App\Actions\Invoices\RecordPayment;
 use App\Enums\BillingUnit;
 use App\Enums\LeaseStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\RoomStatus;
 use App\Filament\Resources\Leases\LeaseResource;
 use App\Filament\Resources\Leases\Pages\CreateLease;
+use App\Filament\Resources\Leases\Pages\EditLease;
 use App\Filament\Resources\Leases\Pages\ListLeases;
 use App\Filament\Resources\Leases\Pages\ViewLease;
 use App\Models\Lease;
@@ -106,13 +110,13 @@ class LeaseResourceTest extends TestCase
 
     public function test_admin_can_end_a_lease_from_the_detail_page(): void
     {
-        $lease = Lease::factory()->create(['deposit_amount' => 500_000]);
+        $lease = $this->leaseWithPayment(1_500_000);
 
         Livewire::test(ViewLease::class, ['record' => $lease->getRouteKey()])
             ->assertActionVisible('endLease')
             ->callAction('endLease', data: ['deposit_refunded_amount' => 200_000])
             ->assertHasNoActionErrors()
-            ->assertNotified('Kontrak diakhiri');
+            ->assertNotified('Lease ended');
 
         $lease->refresh();
         $this->assertSame(LeaseStatus::Ended, $lease->status);
@@ -122,7 +126,7 @@ class LeaseResourceTest extends TestCase
 
     public function test_refund_cannot_exceed_deposit_in_the_form(): void
     {
-        $lease = Lease::factory()->create(['deposit_amount' => 500_000]);
+        $lease = $this->leaseWithPayment(1_500_000);
 
         Livewire::test(ViewLease::class, ['record' => $lease->getRouteKey()])
             ->callAction('endLease', data: ['deposit_refunded_amount' => 600_000])
@@ -151,5 +155,33 @@ class LeaseResourceTest extends TestCase
 
         $this->assertModelMissing($lease);
         $this->assertSame(RoomStatus::Available, $lease->room->fresh()->status);
+    }
+
+    public function test_cycle_and_deposit_are_locked_once_invoiced(): void
+    {
+        $lease = Lease::factory()->create();
+        $locked = ['start_date', 'billing_unit', 'billing_interval', 'deposit_amount'];
+
+        $page = Livewire::test(EditLease::class, ['record' => $lease->getRouteKey()]);
+        array_map($page->assertFormFieldEnabled(...), $locked);
+
+        app(GenerateNextInvoice::class)->handle($lease);
+
+        $page = Livewire::test(EditLease::class, ['record' => $lease->getRouteKey()]);
+        array_map($page->assertFormFieldDisabled(...), $locked);
+
+        // Harga untuk tagihan berikutnya tetap bisa diubah.
+        $page->fillForm(['price_per_period' => 1_750_000])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(1_750_000, $lease->fresh()->price_per_period);
+    }
+
+    /** Kontrak yang tagihan pertamanya (sewa 1.000.000 + deposit 500.000) dibayar sebesar $paid. */
+    private function leaseWithPayment(int $paid): Lease
+    {
+        $lease = Lease::factory()->create(['price_per_period' => 1_000_000, 'deposit_amount' => 500_000]);
+        $invoice = app(GenerateNextInvoice::class)->handle($lease);
+        app(RecordPayment::class)->handle($invoice, $paid, PaymentMethod::Cash, now());
+
+        return $lease;
     }
 }

@@ -18,32 +18,32 @@ class TicketsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('title')
-                    ->label('Judul')
+                    ->label('Title')
                     ->searchable()
                     ->wrap(),
                 TextColumn::make('room.number')
-                    ->label('Kamar')
+                    ->label('Room')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('tenant.full_name')
-                    ->label('Pelapor')
+                    ->label('Reported by')
                     ->placeholder('-')
                     ->toggleable(),
                 TextColumn::make('priority')
-                    ->label('Prioritas')
+                    ->label('Priority')
                     ->badge(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),
                 TextColumn::make('created_at')
-                    ->label('Dilaporkan')
+                    ->label('Reported')
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('priority')
-                    ->label('Prioritas')
+                    ->label('Priority')
                     ->options(TicketPriority::class),
             ])
             ->recordActions([

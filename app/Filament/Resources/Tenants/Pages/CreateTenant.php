@@ -8,4 +8,6 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateTenant extends CreateRecord
 {
     protected static string $resource = TenantResource::class;
+
+    protected static bool $canCreateAnother = false;
 }

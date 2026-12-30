@@ -14,10 +14,10 @@ enum PaymentMethod: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Cash => 'Tunai',
-            self::BankTransfer => 'Transfer bank',
+            self::Cash => 'Cash',
+            self::BankTransfer => 'Bank transfer',
             self::EWallet => 'E-wallet',
-            self::Other => 'Lainnya',
+            self::Other => 'Other',
         };
     }
 }

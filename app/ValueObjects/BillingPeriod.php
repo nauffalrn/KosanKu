@@ -36,7 +36,7 @@ final readonly class BillingPeriod
 
     /**
      * Label untuk manusia memakai tanggal akhir inklusif,
-     * contoh: "12 Des 2026 – 11 Jan 2027".
+     * contoh: "12 Dec 2026 – 11 Jan 2027".
      */
     public function label(): string
     {
@@ -55,6 +55,6 @@ final readonly class BillingPeriod
 
     private static function format(CarbonImmutable $date): string
     {
-        return $date->locale('id')->translatedFormat('j M Y');
+        return $date->format('j M Y');
     }
 }

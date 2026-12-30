@@ -12,31 +12,31 @@ class InvoiceException extends DomainException
 {
     public static function leaseNotActive(): self
     {
-        return new self('Tagihan hanya bisa dibuat untuk kontrak yang masih aktif.');
+        return new self('Invoices can only be created for active leases.');
     }
 
     public static function leaseEndReached(): self
     {
-        return new self('Semua periode sampai rencana tanggal selesai kontrak sudah ditagih.');
+        return new self('Every period up to the planned end date has already been invoiced.');
     }
 
     public static function notPayable(): self
     {
-        return new self('Tagihan ini sudah lunas atau dibatalkan.');
+        return new self('This invoice is already paid or void.');
     }
 
     public static function amountExceedsOutstanding(int $outstanding): self
     {
-        return new self('Jumlah pembayaran melebihi sisa tagihan ('.Money::rupiah($outstanding).').');
+        return new self('The payment exceeds the outstanding amount ('.Money::rupiah($outstanding).').');
     }
 
     public static function partialPaymentNotAllowed(int $outstanding): self
     {
-        return new self('Pembayaran cicilan tidak diizinkan. Bayar penuh sebesar '.Money::rupiah($outstanding).', atau ubah di Pengaturan.');
+        return new self('Partial payments are not allowed. Record the full amount of '.Money::rupiah($outstanding).', or change this in Settings.');
     }
 
     public static function hasPayments(): self
     {
-        return new self('Tagihan yang sudah ada pembayarannya tidak bisa dibatalkan.');
+        return new self('An invoice with payments cannot be voided.');
     }
 }

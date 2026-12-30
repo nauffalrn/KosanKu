@@ -23,16 +23,14 @@ class InvoiceResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static ?string $modelLabel = 'tagihan';
-
-    protected static ?string $pluralModelLabel = 'tagihan';
+    protected static ?string $modelLabel = 'invoice';
 
     protected static ?int $navigationSort = 4;
 
     public static function getRecordTitle(?Model $record): string
     {
         /** @var Invoice|null $record */
-        return $record ? "Tagihan kamar {$record->lease->room->number}, {$record->period()->label()}" : static::getModelLabel();
+        return $record ? "Invoice for room {$record->lease->room->number}, {$record->period()->label()}" : static::getModelLabel();
     }
 
     /** Jumlah tagihan lewat jatuh tempo ditampilkan sebagai badge di menu. */

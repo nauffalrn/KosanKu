@@ -11,17 +11,19 @@ enum InvoiceItemKind: string implements HasLabel
     case Electricity = 'electricity';
     case Water = 'water';
     case Penalty = 'penalty';
+    case Repair = 'repair';
     case Other = 'other';
 
     public function getLabel(): string
     {
         return match ($this) {
-            self::Rent => 'Sewa',
+            self::Rent => 'Rent',
             self::Deposit => 'Deposit',
-            self::Electricity => 'Listrik',
-            self::Water => 'Air',
-            self::Penalty => 'Denda',
-            self::Other => 'Lain-lain',
+            self::Electricity => 'Electricity',
+            self::Water => 'Water',
+            self::Penalty => 'Penalty',
+            self::Repair => 'Repair',
+            self::Other => 'Other',
         };
     }
 }

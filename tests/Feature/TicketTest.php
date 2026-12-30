@@ -54,7 +54,7 @@ class TicketTest extends TestCase
     public function test_resolved_ticket_cannot_be_started(): void
     {
         $ticket = Ticket::factory()->create();
-        $ticket->resolve('Selesai');
+        $ticket->resolve('Resolved');
 
         $this->expectException(TicketException::class);
 

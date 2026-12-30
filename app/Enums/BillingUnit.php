@@ -13,9 +13,22 @@ enum BillingUnit: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Week => 'Minggu',
-            self::Month => 'Bulan',
-            self::Year => 'Tahun',
+            self::Week => 'Week',
+            self::Month => 'Month',
+            self::Year => 'Year',
+        };
+    }
+
+    /**
+     * Panjang siklus dalam bulan, untuk mengubah biaya per bulan menjadi biaya per siklus.
+     * Contoh: tiap 3 bulan = 3, tahunan = 12, mingguan = 12/52.
+     */
+    public function inMonths(int $interval): float
+    {
+        return $interval * match ($this) {
+            self::Week => 12 / 52,
+            self::Month => 1,
+            self::Year => 12,
         };
     }
 
@@ -26,12 +39,12 @@ enum BillingUnit: string implements HasLabel
     {
         if ($interval === 1) {
             return match ($this) {
-                self::Week => 'Mingguan',
-                self::Month => 'Bulanan',
-                self::Year => 'Tahunan',
+                self::Week => 'Weekly',
+                self::Month => 'Monthly',
+                self::Year => 'Yearly',
             };
         }
 
-        return "Tiap {$interval} ".strtolower($this->getLabel());
+        return "Every {$interval} ".strtolower($this->getLabel()).'s';
     }
 }

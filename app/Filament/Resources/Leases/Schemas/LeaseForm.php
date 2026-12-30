@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Leases\Schemas;
 use App\Enums\BillingUnit;
 use App\Enums\RoomStatus;
 use App\Filament\Support\Rupiah;
+use App\Models\Lease;
 use App\Models\Room;
 use App\Models\Setting;
 use Filament\Forms\Components\DatePicker;
@@ -26,51 +27,56 @@ class LeaseForm
             ->components([
                 // Kamar dan penyewa hanya dipilih saat membuat kontrak. Jika salah,
                 // hapus kontraknya (selama belum ada tagihan) lalu buat ulang.
-                Section::make('Kamar dan penyewa')
+                Section::make('Room and tenant')
                     ->columns(2)
                     ->visibleOn('create')
                     ->schema([
                         Select::make('room_id')
-                            ->label('Kamar')
+                            ->label('Room')
                             ->relationship(
                                 'room',
                                 'number',
                                 fn (Builder $query) => $query->where('status', RoomStatus::Available),
                             )
-                            ->helperText('Hanya kamar berstatus kosong yang bisa dipilih.')
+                            ->helperText('Only vacant rooms can be selected.')
                             ->required()
                             ->live()
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         Select::make('tenant_id')
-                            ->label('Penyewa')
+                            ->label('Tenant')
                             ->relationship('tenant', 'full_name')
                             ->searchable()
                             ->preload()
                             ->required(),
                     ]),
-                Section::make('Periode dan harga')
+                Section::make('Period and price')
                     ->columns(2)
                     ->schema([
                         DatePicker::make('start_date')
-                            ->label('Tanggal mulai')
-                            ->helperText('Tagihan jatuh tempo mengikuti tanggal ini.')
+                            ->label('Start date')
+                            ->helperText(fn (?Lease $record): string => self::isBillingLocked($record)
+                                ? 'The start date and cycle are locked because this lease has invoices. To change them, end the lease and create a new one.'
+                                : 'Invoices are due on this day of each cycle.')
+                            ->disabled(self::isBillingLocked(...))
                             ->default(today())
                             ->required(),
                         DatePicker::make('end_date')
-                            ->label('Rencana tanggal selesai')
-                            ->helperText('Kosongkan jika kontrak berjalan terus.')
+                            ->label('Planned end date')
+                            ->helperText('Leave empty for an open-ended lease.')
                             ->after('start_date'),
                         Select::make('billing_unit')
-                            ->label('Siklus tagihan')
+                            ->label('Billing cycle')
                             ->options(BillingUnit::class)
                             ->default(BillingUnit::Month)
+                            ->disabled(self::isBillingLocked(...))
                             ->required()
                             ->live()
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         TextInput::make('billing_interval')
-                            ->label('Setiap')
-                            ->helperText('Contoh: siklus Bulan dan setiap 3 berarti ditagih tiap 3 bulan.')
+                            ->label('Every')
+                            ->helperText('Example: cycle Month and every 3 means one invoice every 3 months.')
                             ->integer()
+                            ->disabled(self::isBillingLocked(...))
                             ->minValue(1)
                             ->maxValue(52)
                             ->default(1)
@@ -78,28 +84,38 @@ class LeaseForm
                             ->live(onBlur: true)
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
                         Rupiah::input('price_per_period')
-                            ->label('Harga per siklus')
-                            ->helperText('Sewa bulanan terisi otomatis dari harga kamar. Harga ini tidak ikut berubah jika harga kamar berubah.')
+                            ->label('Price per cycle')
+                            ->helperText('Filled in from the room price for monthly cycles. It does not change when the room price changes.')
                             ->minValue(1)
                             ->required(),
                     ]),
-                Section::make('Deposit dan utilitas')
+                Section::make('Deposit and utilities')
                     ->columns(2)
                     ->schema([
                         Rupiah::input('deposit_amount')
                             ->label('Deposit')
+                            ->disabled(fn (?Lease $record): bool => (bool) $record?->isDepositBilled())
+                            ->helperText(fn (?Lease $record): ?string => $record?->isDepositBilled()
+                                ? 'Locked because it is already on an invoice.'
+                                : null)
                             ->minValue(0)
                             ->default(0)
                             ->required()
                             ->columnSpanFull(),
                         Toggle::make('electricity_included')
-                            ->label('Listrik termasuk harga sewa')
+                            ->label('Electricity included in rent')
                             ->default(fn (): bool => Setting::current()->default_electricity_included),
                         Toggle::make('water_included')
-                            ->label('Air termasuk harga sewa')
+                            ->label('Water included in rent')
                             ->default(fn (): bool => Setting::current()->default_water_included),
                     ]),
             ]);
+    }
+
+    /** Aturannya ada di App\Actions\Leases\UpdateLease; di sini hanya tampilannya. */
+    private static function isBillingLocked(?Lease $record): bool
+    {
+        return (bool) $record?->hasInvoices();
     }
 
     /**

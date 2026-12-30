@@ -36,10 +36,10 @@ class BillingPeriodTest extends TestCase
         ];
     }
 
-    public function test_label_uses_inclusive_end_date_in_indonesian(): void
+    public function test_label_uses_inclusive_end_date(): void
     {
         $period = BillingPeriod::nth(CarbonImmutable::parse('2026-12-12'), BillingUnit::Month, 1, 0);
 
-        $this->assertSame('12 Des 2026 – 11 Jan 2027', $period->label());
+        $this->assertSame('12 Dec 2026 – 11 Jan 2027', $period->label());
     }
 }

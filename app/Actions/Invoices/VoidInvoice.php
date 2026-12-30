@@ -5,6 +5,7 @@ namespace App\Actions\Invoices;
 use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
 use App\Models\Invoice;
+use App\Models\TicketCost;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -28,6 +29,9 @@ class VoidInvoice
             }
 
             $invoice->update(['status' => InvoiceStatus::Void]);
+
+            // Biaya perbaikan di tagihan batal belum terbayar, jadi ditagihkan lagi di tagihan berikutnya.
+            TicketCost::query()->where('invoice_id', $invoice->id)->update(['invoice_id' => null]);
 
             return $invoice;
         });

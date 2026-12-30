@@ -23,9 +23,7 @@ class TicketResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
 
-    protected static ?string $modelLabel = 'keluhan';
-
-    protected static ?string $pluralModelLabel = 'keluhan';
+    protected static ?string $modelLabel = 'complaint';
 
     protected static ?string $recordTitleAttribute = 'title';
 

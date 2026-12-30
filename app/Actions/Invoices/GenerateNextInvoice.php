@@ -7,15 +7,19 @@ use App\Enums\InvoiceStatus;
 use App\Exceptions\InvoiceException;
 use App\Models\Invoice;
 use App\Models\Lease;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Membuat tagihan untuk periode berikutnya dari sebuah kontrak.
- * Isinya sewa, ditambah deposit pada tagihan pertama.
- * Biaya lain (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
+ * Isinya sewa, biaya tambahan dari pengaturan kos (sampah, wifi, dll.),
+ * biaya perbaikan yang ditanggung penyewa, dan deposit jika belum ditagihkan. Biaya lain
+ * (listrik, denda) ditambahkan admin lewat halaman ubah tagihan.
  */
 class GenerateNextInvoice
 {
+    public function __construct(private readonly BillRepairCosts $billRepairCosts) {}
+
     /**
      * @throws InvoiceException
      */
@@ -31,7 +35,6 @@ class GenerateNextInvoice
             }
 
             $period = $lease->nextBillingPeriod() ?? throw InvoiceException::leaseEndReached();
-            $isFirstInvoice = ! $lease->invoices()->exists();
 
             $invoice = $lease->invoices()->create([
                 'period_start' => $period->start,
@@ -43,11 +46,14 @@ class GenerateNextInvoice
 
             $invoice->items()->create([
                 'kind' => InvoiceItemKind::Rent,
-                'description' => "Sewa kamar {$lease->room->number}, {$period->label()}",
+                'description' => "Rent for room {$lease->room->number}, {$period->label()}",
                 'amount' => $lease->price_per_period,
             ]);
 
-            if ($isFirstInvoice && $lease->deposit_amount > 0) {
+            $this->addExtraFees($invoice, $lease);
+            $this->billRepairCosts->onInvoice($invoice);
+
+            if ($lease->deposit_amount > 0 && ! $lease->isDepositBilled()) {
                 $invoice->items()->create([
                     'kind' => InvoiceItemKind::Deposit,
                     'description' => 'Deposit',
@@ -57,5 +63,22 @@ class GenerateNextInvoice
 
             return $invoice;
         });
+    }
+
+    /**
+     * Nama dan nominal disalin ke rincian tagihan, jadi mengubah pengaturan
+     * tidak mengubah tagihan yang sudah dibuat.
+     */
+    private function addExtraFees(Invoice $invoice, Lease $lease): void
+    {
+        $months = $lease->billing_unit->inMonths($lease->billing_interval);
+
+        foreach (Setting::current()->extra_fees as $fee) {
+            $invoice->items()->create([
+                'kind' => InvoiceItemKind::Other,
+                'description' => $fee['name'],
+                'amount' => (int) round($fee['monthly_amount'] * $months),
+            ]);
+        }
     }
 }

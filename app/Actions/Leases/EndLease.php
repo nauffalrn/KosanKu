@@ -26,8 +26,10 @@ class EndLease
                 throw LeaseException::alreadyEnded();
             }
 
-            if ($depositRefundedAmount < 0 || $depositRefundedAmount > $lease->deposit_amount) {
-                throw LeaseException::refundExceedsDeposit($lease->deposit_amount);
+            $refundable = $lease->refundableDeposit();
+
+            if ($depositRefundedAmount < 0 || $depositRefundedAmount > $refundable) {
+                throw LeaseException::refundExceedsPaidDeposit($refundable);
             }
 
             $lease->update([

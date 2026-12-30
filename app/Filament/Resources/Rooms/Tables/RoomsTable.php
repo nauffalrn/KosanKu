@@ -19,20 +19,20 @@ class RoomsTable
             ->defaultSort('number')
             ->columns([
                 TextColumn::make('number')
-                    ->label('Nomor kamar')
+                    ->label('Room number')
                     ->searchable()
                     ->sortable(),
                 Rupiah::column('monthly_price')
-                    ->label('Harga per bulan')
+                    ->label('Price per month')
                     ->sortable(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),
                 TextColumn::make('activeLease.tenant.full_name')
-                    ->label('Penyewa saat ini')
+                    ->label('Current tenant')
                     ->placeholder('-'),
                 TextColumn::make('updated_at')
-                    ->label('Diperbarui')
+                    ->label('Updated')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

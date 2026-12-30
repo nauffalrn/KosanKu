@@ -25,11 +25,11 @@ class ViewLease extends ViewRecord
     {
         return [
             Action::make('generateNextInvoice')
-                ->label('Buat tagihan berikutnya')
+                ->label('Create next invoice')
                 ->icon(Heroicon::OutlinedDocumentPlus)
                 ->visible(fn (Lease $record): bool => $record->isActive() && $record->nextBillingPeriod() !== null)
                 ->requiresConfirmation()
-                ->modalDescription(fn (Lease $record): string => 'Periode: '.$record->nextBillingPeriod()?->label().'. Tagihan juga dibuat otomatis setiap hari, 7 hari sebelum periode dimulai.')
+                ->modalDescription(fn (Lease $record): string => 'Period: '.$record->nextBillingPeriod()?->label().'. Invoices are also created automatically, 7 days before each period starts.')
                 ->action(function (Lease $record, GenerateNextInvoice $generateNextInvoice, Action $action): void {
                     try {
                         $invoice = $generateNextInvoice->handle($record);
@@ -38,13 +38,13 @@ class ViewLease extends ViewRecord
                         $action->halt();
                     }
 
-                    Notification::make()->success()->title('Tagihan dibuat')->send();
+                    Notification::make()->success()->title('Invoice created')->send();
                     $this->redirect(InvoiceResource::getUrl('view', ['record' => $invoice]));
                 }),
             EditAction::make(),
             EndLeaseAction::make(),
             DeleteAction::make()
-                ->modalDescription('Hapus hanya jika kontrak ini salah input. Untuk penyewa yang pindah, gunakan "Akhiri kontrak".')
+                ->modalDescription('Only delete a lease entered by mistake. If the tenant is moving out, use "End lease".')
                 ->using(function (Lease $record, DeleteLease $deleteLease): bool {
                     try {
                         $deleteLease->handle($record);

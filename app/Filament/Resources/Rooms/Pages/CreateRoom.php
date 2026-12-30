@@ -8,4 +8,6 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateRoom extends CreateRecord
 {
     protected static string $resource = RoomResource::class;
+
+    protected static bool $canCreateAnother = false;
 }

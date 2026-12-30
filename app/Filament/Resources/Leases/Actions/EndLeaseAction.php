@@ -27,23 +27,23 @@ class EndLeaseAction extends Action
         parent::setUp();
 
         $this
-            ->label('Akhiri kontrak')
+            ->label('End lease')
             ->icon(Heroicon::OutlinedArrowRightStartOnRectangle)
             ->color('danger')
             ->visible(fn (Lease $record): bool => $record->isActive())
-            ->modalHeading('Akhiri kontrak sewa')
-            ->modalDescription('Kamar akan kembali berstatus kosong. Kontrak yang sudah selesai tidak bisa diubah lagi.')
-            ->modalSubmitActionLabel('Akhiri kontrak')
+            ->modalHeading('End lease')
+            ->modalDescription('The room becomes vacant again. An ended lease can no longer be edited.')
+            ->modalSubmitActionLabel('End lease')
             ->fillForm(fn (Lease $record): array => [
-                'deposit_refunded_amount' => $record->deposit_amount,
+                'deposit_refunded_amount' => $record->refundableDeposit(),
             ])
             ->schema([
                 Rupiah::input('deposit_refunded_amount')
-                    ->label('Deposit yang dikembalikan')
-                    ->helperText(fn (Lease $record): string => 'Deposit awal: '.Money::rupiah($record->deposit_amount).'. Kurangi jika ada potongan kerusakan.')
+                    ->label('Refunded deposit')
+                    ->helperText(self::refundHint(...))
                     ->required()
                     ->minValue(0)
-                    ->maxValue(fn (Lease $record): int => $record->deposit_amount),
+                    ->maxValue(fn (Lease $record): int => $record->refundableDeposit()),
             ])
             ->action(function (array $data, Lease $record, EndLease $endLease): void {
                 try {
@@ -53,7 +53,18 @@ class EndLeaseAction extends Action
                     $this->halt();
                 }
 
-                Notification::make()->success()->title('Kontrak diakhiri')->send();
+                Notification::make()->success()->title('Lease ended')->send();
             });
+    }
+
+    private static function refundHint(Lease $record): string
+    {
+        $hint = 'The tenant has paid '.Money::rupiah($record->refundableDeposit()).' of the '.Money::rupiah($record->deposit_amount).' deposit. Reduce the refund if you deduct for damage.';
+        $unbilled = $record->unbilledRepairCost();
+
+        // Kontrak yang berakhir tidak punya tagihan berikutnya, jadi deposit kesempatan terakhir.
+        return $unbilled > 0
+            ? $hint.' Repair costs of '.Money::rupiah($unbilled).' have not been invoiced to this tenant yet.'
+            : $hint;
     }
 }

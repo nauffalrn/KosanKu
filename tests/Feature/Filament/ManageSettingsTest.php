@@ -34,6 +34,53 @@ class ManageSettingsTest extends TestCase
         $this->assertFalse($settings->default_water_included);
     }
 
+    public function test_admin_can_fill_the_public_page_details(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm([
+                'address' => 'Jl. Contoh No. 12',
+                'facilities' => ['Wifi', 'Parking'],
+                'house_rules' => [['rule' => 'No pets'], ['rule' => 'Guests leave by 10 PM']],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = Setting::current();
+        $this->assertSame('Jl. Contoh No. 12', $settings->address);
+        $this->assertSame(['Wifi', 'Parking'], $settings->facilities);
+        $this->assertSame(['No pets', 'Guests leave by 10 PM'], $settings->house_rules);
+    }
+
+    public function test_admin_can_add_custom_fees(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['extra_fees' => [
+                ['name' => 'Sampah', 'monthly_amount' => 25_000],
+                ['name' => 'Wifi', 'monthly_amount' => 50_000],
+            ]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals([
+            ['name' => 'Sampah', 'monthly_amount' => 25_000],
+            ['name' => 'Wifi', 'monthly_amount' => 50_000],
+        ], Setting::current()->extra_fees);
+    }
+
+    public function test_custom_fee_requires_a_name_and_amount(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['extra_fees' => [['name' => '', 'monthly_amount' => null]]])
+            ->call('save')
+            ->assertHasFormErrors(['extra_fees.0.name' => 'required', 'extra_fees.0.monthly_amount' => 'required']);
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/admin/settings')->assertRedirect('/admin/login');

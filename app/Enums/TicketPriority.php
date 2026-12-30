@@ -14,9 +14,9 @@ enum TicketPriority: string implements HasColor, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Low => 'Rendah',
+            self::Low => 'Low',
             self::Normal => 'Normal',
-            self::High => 'Tinggi',
+            self::High => 'High',
         };
     }
 

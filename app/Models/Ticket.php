@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Exceptions\TicketException;
+use App\Models\Concerns\DeletesRemovedFiles;
+use App\Support\PrivateFile;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Keluhan penyewa. Perpindahan status hanya lewat method di bawah
@@ -20,15 +23,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Status sengaja tidak ada di #[Fillable]: form tidak bisa mengubahnya langsung.
  */
-#[Fillable(['room_id', 'tenant_id', 'title', 'description', 'priority'])]
+#[Fillable(['room_id', 'tenant_id', 'title', 'description', 'priority', 'attachments'])]
 class Ticket extends Model
 {
     /** @use HasFactory<TicketFactory> */
-    use HasFactory, HasUuids;
+    use DeletesRemovedFiles, HasFactory, HasUuids;
+
+    public const ATTACHMENT_DIRECTORY = 'ticket-attachments';
 
     protected $attributes = [
         'status' => 'open',
         'priority' => 'normal',
+        'attachments' => '[]',
     ];
 
     protected function casts(): array
@@ -37,7 +43,13 @@ class Ticket extends Model
             'priority' => TicketPriority::class,
             'status' => TicketStatus::class,
             'resolved_at' => 'datetime',
+            'attachments' => 'array',
         ];
+    }
+
+    protected static function fileListColumn(): string
+    {
+        return 'attachments';
     }
 
     /** @return BelongsTo<Room, $this> */
@@ -50,6 +62,28 @@ class Ticket extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return HasMany<TicketCost, $this> */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(TicketCost::class)->oldest();
+    }
+
+    /** Kontrak aktif pelapor di kamar ini, atau null jika biaya tidak bisa dibebankan ke siapa pun. */
+    public function reporterLease(): ?Lease
+    {
+        return $this->tenant?->activeLeases()->where('room_id', $this->room_id)->first();
+    }
+
+    /**
+     * URL foto bukti yang siap ditampilkan. Hanya berlaku sementara karena filenya privat.
+     *
+     * @return list<string>
+     */
+    public function attachmentUrls(): array
+    {
+        return array_map(PrivateFile::temporaryUrl(...), array_values($this->attachments));
     }
 
     public function isActive(): bool

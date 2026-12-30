@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['invoice_id', 'kind', 'description', 'amount'])]
+#[Fillable(['invoice_id', 'kind', 'description', 'amount', 'ticket_cost_id'])]
 class InvoiceItem extends Model
 {
     use HasUuids;

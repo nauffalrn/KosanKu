@@ -16,33 +16,33 @@ class LeaseInfolist
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Kontrak')
+                Section::make('Lease')
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('room.number')->label('Kamar'),
-                        TextEntry::make('tenant.full_name')->label('Penyewa'),
+                        TextEntry::make('room.number')->label('Room'),
+                        TextEntry::make('tenant.full_name')->label('Tenant'),
                         TextEntry::make('status')->label('Status')->badge(),
-                        TextEntry::make('start_date')->label('Tanggal mulai')->date(),
-                        TextEntry::make('end_date')->label('Rencana selesai')->date()->placeholder('Berjalan terus'),
-                        TextEntry::make('ended_at')->label('Diakhiri pada')->dateTime()->placeholder('-'),
+                        TextEntry::make('start_date')->label('Start date')->date(),
+                        TextEntry::make('end_date')->label('Planned end')->date()->placeholder('Open-ended'),
+                        TextEntry::make('ended_at')->label('Ended at')->dateTime()->placeholder('-'),
                     ]),
-                Section::make('Tagihan')
+                Section::make('Invoice')
                     ->columns(3)
                     ->schema([
                         TextEntry::make('billing_cycle')
-                            ->label('Siklus')
+                            ->label('Cycle')
                             ->state(fn (Lease $record): string => $record->billingCycleLabel()),
-                        Rupiah::entry('price_per_period')->label('Harga per siklus'),
-                        IconEntry::make('electricity_included')->label('Listrik termasuk')->boolean(),
-                        IconEntry::make('water_included')->label('Air termasuk')->boolean(),
+                        Rupiah::entry('price_per_period')->label('Price per cycle'),
+                        IconEntry::make('electricity_included')->label('Electricity included')->boolean(),
+                        IconEntry::make('water_included')->label('Water included')->boolean(),
                     ]),
                 Section::make('Deposit')
                     ->columns(3)
                     ->schema([
                         Rupiah::entry('deposit_amount')->label('Deposit'),
                         Rupiah::entry('deposit_refunded_amount')
-                            ->label('Dikembalikan')
-                            ->placeholder('Belum diproses'),
+                            ->label('Refunded')
+                            ->placeholder('Not processed yet'),
                     ]),
             ]);
     }

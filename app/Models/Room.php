@@ -5,22 +5,29 @@ namespace App\Models;
 use App\Enums\BillingUnit;
 use App\Enums\LeaseStatus;
 use App\Enums\RoomStatus;
+use App\Models\Concerns\DeletesRemovedFiles;
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['number', 'monthly_price', 'status'])]
+#[Fillable(['number', 'monthly_price', 'status', 'photos', 'facilities'])]
 class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
-    use HasFactory, HasUuids;
+    use DeletesRemovedFiles, HasFactory, HasUuids;
+
+    public const PHOTO_DIRECTORY = 'room-photos';
 
     protected $attributes = [
         'status' => 'available',
+        'photos' => '[]',
+        'facilities' => '[]',
     ];
 
     protected function casts(): array
@@ -28,7 +35,27 @@ class Room extends Model
         return [
             'monthly_price' => 'integer',
             'status' => RoomStatus::class,
+            'photos' => 'array',
+            'facilities' => 'array',
         ];
+    }
+
+    protected static function fileListColumn(): string
+    {
+        return 'photos';
+    }
+
+    /**
+     * URL foto untuk halaman publik. Hanya bisa dibuka selama kamarnya kosong.
+     *
+     * @return list<string>
+     */
+    public function photoUrls(): array
+    {
+        return array_map(
+            fn (string $path): string => route('rooms.photo', [$this, basename($path)]),
+            array_values($this->photos),
+        );
     }
 
     /** @return HasMany<Lease, $this> */
@@ -50,6 +77,13 @@ class Room extends Model
     public function hasHistory(): bool
     {
         return $this->leases()->exists() || $this->tickets()->exists();
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function vacant(Builder $query): void
+    {
+        $query->where('status', RoomStatus::Available);
     }
 
     /** @return HasOne<Lease, $this> */
