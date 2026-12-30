@@ -35,7 +35,7 @@ class EndLeaseAction extends Action
             ->modalDescription('The room becomes vacant again. An ended lease can no longer be edited.')
             ->modalSubmitActionLabel('End lease')
             ->fillForm(fn (Lease $record): array => [
-                'deposit_refunded_amount' => $record->deposit_amount,
+                'deposit_refunded_amount' => $record->refundableDeposit(),
             ])
             ->schema([
                 Rupiah::input('deposit_refunded_amount')
@@ -43,7 +43,7 @@ class EndLeaseAction extends Action
                     ->helperText(self::refundHint(...))
                     ->required()
                     ->minValue(0)
-                    ->maxValue(fn (Lease $record): int => $record->deposit_amount),
+                    ->maxValue(fn (Lease $record): int => $record->refundableDeposit()),
             ])
             ->action(function (array $data, Lease $record, EndLease $endLease): void {
                 try {
@@ -59,7 +59,7 @@ class EndLeaseAction extends Action
 
     private static function refundHint(Lease $record): string
     {
-        $hint = 'Original deposit: '.Money::rupiah($record->deposit_amount).'. Reduce it if you deduct for damage.';
+        $hint = 'The tenant has paid '.Money::rupiah($record->refundableDeposit()).' of the '.Money::rupiah($record->deposit_amount).' deposit. Reduce the refund if you deduct for damage.';
         $unbilled = $record->unbilledRepairCost();
 
         // Kontrak yang berakhir tidak punya tagihan berikutnya, jadi deposit kesempatan terakhir.

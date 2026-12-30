@@ -21,9 +21,19 @@ class LeaseException extends DomainException
         return new self('This lease has already ended.');
     }
 
-    public static function refundExceedsDeposit(int $deposit): self
+    public static function refundExceedsPaidDeposit(int $refundable): self
     {
-        return new self('The refund cannot exceed the original deposit ('.Money::rupiah($deposit).').');
+        return new self('The refund cannot exceed the deposit the tenant has paid ('.Money::rupiah($refundable).').');
+    }
+
+    public static function billingCycleLocked(): self
+    {
+        return new self('The start date and billing cycle cannot change once a lease has invoices. End the lease and create a new one.');
+    }
+
+    public static function depositLocked(): self
+    {
+        return new self('The deposit is already on an invoice. Void that invoice first to change it.');
     }
 
     public static function hasInvoices(): self

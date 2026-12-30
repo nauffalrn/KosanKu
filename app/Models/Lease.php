@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Enums\BillingUnit;
+use App\Enums\InvoiceItemKind;
+use App\Enums\InvoiceStatus;
 use App\Enums\LeaseStatus;
 use App\ValueObjects\BillingPeriod;
 use Database\Factories\LeaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -72,6 +75,35 @@ class Lease extends Model
     public function repairCosts(): HasMany
     {
         return $this->hasMany(TicketCost::class);
+    }
+
+    public function hasInvoices(): bool
+    {
+        return $this->invoices()->exists();
+    }
+
+    /** Deposit sudah ada di tagihan yang berlaku. Deposit di tagihan batal harus ditagihkan lagi. */
+    public function isDepositBilled(): bool
+    {
+        return $this->invoices()
+            ->whereNot('status', InvoiceStatus::Void)
+            ->whereHas('items', fn (Builder $query) => $query->where('kind', InvoiceItemKind::Deposit))
+            ->exists();
+    }
+
+    /**
+     * Deposit yang benar-benar sudah dibayar penyewa, jadi batas uang yang bisa dikembalikan.
+     * Cicilan dianggap membayar isi tagihan yang lain dulu, baru deposit.
+     */
+    public function refundableDeposit(): int
+    {
+        $paid = $this->invoices()
+            ->whereIn('status', [InvoiceStatus::Paid, InvoiceStatus::PartiallyPaid])
+            ->withSum(['items as deposit_amount' => fn (Builder $query) => $query->where('kind', InvoiceItemKind::Deposit)], 'amount')
+            ->get()
+            ->sum(fn (Invoice $invoice): int => max(0, (int) $invoice->deposit_amount - $invoice->outstandingAmount()));
+
+        return min($this->deposit_amount, $paid);
     }
 
     public function unbilledRepairCost(): int

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Leases\Schemas;
 use App\Enums\BillingUnit;
 use App\Enums\RoomStatus;
 use App\Filament\Support\Rupiah;
+use App\Models\Lease;
 use App\Models\Room;
 use App\Models\Setting;
 use Filament\Forms\Components\DatePicker;
@@ -53,7 +54,10 @@ class LeaseForm
                     ->schema([
                         DatePicker::make('start_date')
                             ->label('Start date')
-                            ->helperText('Invoices are due on this day of each cycle.')
+                            ->helperText(fn (?Lease $record): string => self::isBillingLocked($record)
+                                ? 'The start date and cycle are locked because this lease has invoices. To change them, end the lease and create a new one.'
+                                : 'Invoices are due on this day of each cycle.')
+                            ->disabled(self::isBillingLocked(...))
                             ->default(today())
                             ->required(),
                         DatePicker::make('end_date')
@@ -64,6 +68,7 @@ class LeaseForm
                             ->label('Billing cycle')
                             ->options(BillingUnit::class)
                             ->default(BillingUnit::Month)
+                            ->disabled(self::isBillingLocked(...))
                             ->required()
                             ->live()
                             ->afterStateUpdated(self::fillSuggestedPrice(...)),
@@ -71,6 +76,7 @@ class LeaseForm
                             ->label('Every')
                             ->helperText('Example: cycle Month and every 3 means one invoice every 3 months.')
                             ->integer()
+                            ->disabled(self::isBillingLocked(...))
                             ->minValue(1)
                             ->maxValue(52)
                             ->default(1)
@@ -88,6 +94,10 @@ class LeaseForm
                     ->schema([
                         Rupiah::input('deposit_amount')
                             ->label('Deposit')
+                            ->disabled(fn (?Lease $record): bool => (bool) $record?->isDepositBilled())
+                            ->helperText(fn (?Lease $record): ?string => $record?->isDepositBilled()
+                                ? 'Locked because it is already on an invoice.'
+                                : null)
                             ->minValue(0)
                             ->default(0)
                             ->required()
@@ -100,6 +110,12 @@ class LeaseForm
                             ->default(fn (): bool => Setting::current()->default_water_included),
                     ]),
             ]);
+    }
+
+    /** Aturannya ada di App\Actions\Leases\UpdateLease; di sini hanya tampilannya. */
+    private static function isBillingLocked(?Lease $record): bool
+    {
+        return (bool) $record?->hasInvoices();
     }
 
     /**

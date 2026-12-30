@@ -3,6 +3,7 @@
 namespace Tests\Feature\Invoices;
 
 use App\Actions\Invoices\GenerateNextInvoice;
+use App\Actions\Invoices\VoidInvoice;
 use App\Enums\BillingUnit;
 use App\Enums\InvoiceItemKind;
 use App\Enums\InvoiceStatus;
@@ -109,5 +110,18 @@ class GenerateNextInvoiceTest extends TestCase
         Setting::current()->update(['extra_fees' => []]);
 
         $this->assertSame($total, $invoice->fresh()->totalAmount());
+    }
+
+    public function test_deposit_of_a_void_invoice_is_billed_again_once(): void
+    {
+        $lease = Lease::factory()->create(['deposit_amount' => 500_000]);
+        $action = app(GenerateNextInvoice::class);
+        app(VoidInvoice::class)->handle($action->handle($lease));
+
+        $second = $action->handle($lease);
+        $third = $action->handle($lease);
+
+        $this->assertSame(500_000, $second->items()->where('kind', InvoiceItemKind::Deposit)->sole()->amount);
+        $this->assertFalse($third->items()->where('kind', InvoiceItemKind::Deposit)->exists());
     }
 }

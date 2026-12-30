@@ -105,7 +105,14 @@ settings tidak mengubah kontrak yang sudah berjalan.
 
 `leases.deposit_amount` adalah deposit yang disepakati. Saat kontrak berakhir,
 `deposit_refunded_amount` mencatat jumlah yang dikembalikan (boleh sebagian
-jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit.
+jika ada potongan kerusakan). Database menolak pengembalian melebihi deposit, dan `EndLease`
+menolak pengembalian melebihi deposit yang sudah dibayar. Cicilan dianggap membayar isi
+tagihan yang lain dulu, baru deposit.
+
+Deposit ditagihkan selama belum ada di tagihan yang berlaku, jadi deposit di tagihan batal
+masuk lagi ke tagihan berikutnya. Setelah ditagihkan, `deposit_amount` tidak bisa diubah.
+Tanggal mulai dan siklus juga terkunci sejak tagihan pertama, karena keduanya menentukan
+batas semua periode (`UpdateLease`).
 
 ### 9. Keluhan (`tickets`)
 
@@ -148,7 +155,8 @@ biaya kedua. Bulan pengeluaran mengikuti `created_at`, yaitu saat keluhan disele
 Setiap biaya dihitung sebagai pengeluaran, termasuk yang ditanggung penyewa: pemilik
 membayar tukang dulu, lalu uangnya kembali lewat tagihan. `invoice_id` mencatat di tagihan
 mana biaya ditagihkan, sehingga tidak pernah ditagih dua kali. Jika tagihannya dibatalkan,
-kolom itu dikosongkan dan biayanya ikut tagihan berikutnya.
+kolom itu dikosongkan dan biayanya ikut tagihan berikutnya. Barisnya tidak bisa diubah lewat
+"Edit items"; biaya yang salah dihapus dari keluhannya.
 
 ### 13. Informasi untuk calon penyewa
 

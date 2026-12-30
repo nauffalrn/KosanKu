@@ -241,7 +241,7 @@ class DemoKosSeeder extends Seeder
         $lease->invoices()->where('status', InvoiceStatus::Unpaid)->get()
             ->each(fn (Invoice $invoice) => app(VoidInvoice::class)->handle($invoice));
 
-        app(EndLease::class)->handle($lease, fake()->randomElement([500_000, 350_000]));
+        app(EndLease::class)->handle($lease, min($lease->refundableDeposit(), fake()->randomElement([500_000, 350_000])));
     }
 
     /** Jadwalkan pembayaran tagihan yang baru dibuat. */

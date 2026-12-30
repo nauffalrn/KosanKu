@@ -11,11 +11,14 @@ use App\Enums\CostBearer;
 use App\Enums\InvoiceItemKind;
 use App\Enums\PaymentMethod;
 use App\Exceptions\TicketException;
+use App\Filament\Resources\Invoices\Pages\EditInvoice;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\Ticket;
 use App\Models\TicketCost;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class RepairCostTest extends TestCase
@@ -141,5 +144,18 @@ class RepairCostTest extends TestCase
     private function nextInvoice(): Invoice
     {
         return app(GenerateNextInvoice::class)->handle($this->lease);
+    }
+
+    public function test_editing_the_invoice_items_keeps_the_repair_cost(): void
+    {
+        $invoice = $this->nextInvoice();
+        $this->resolve(90_000, CostBearer::Tenant);
+        $this->actingAs(User::factory()->create());
+
+        $page = Livewire::test(EditInvoice::class, ['record' => $invoice->id])->assertSee('Repair: Remote AC rusak');
+        $this->assertCount(1, $page->get('data.items'));
+        $page->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame(1_090_000, $invoice->totalAmount());
     }
 }
